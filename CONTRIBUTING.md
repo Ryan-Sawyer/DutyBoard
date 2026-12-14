@@ -5,7 +5,7 @@ Thanks for helping. DutyBoard is built so that someone who knows a little PHP, o
 ## Ways to help
 
 - **Report a bug or a confusing screen.** Open an issue using the bug template. Screenshots help.
-- **Suggest a feature.** Open an issue using the feature template, and describe the problem from the station's side first ("supervisors can't tell who's already worked 48 hours"), then the idea.
+- **Suggest a feature.** Open an issue using the feature template, and describe the problem from the station's side first ("supervisors can't tell who's already worked 48 hours"), then the idea. All feature requests, from anyone, go through issues.
 - **Improve the docs.** Typos, unclear steps, and missing explanations are all welcome pull requests.
 - **Write code.** Issues labeled **good first issue** are small and well described. Comment on one to claim it.
 
@@ -67,6 +67,10 @@ Read [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) first. It's one page. The shor
 ## Decisions that are already made
 
 Some choices have been discussed and settled, such as PostgreSQL only, no Node toolchain, and one-way texts. They're written up in [docs/decisions/](docs/decisions/), with the reasons. If you think one should change, open an issue that addresses the reasons in the record.
+
+## Who reviews and merges
+
+The maintainer reviews and merges every pull request. Contributors, including AI coding assistants, work on branches and open pull requests. [GOVERNANCE.md](GOVERNANCE.md) has the details, and explains why issues and pull requests never name the agencies that use DutyBoard.
 
 ## Code of conduct
 

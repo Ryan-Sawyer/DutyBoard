@@ -2,7 +2,7 @@
 
 DutyBoard is built in thin slices. Each slice works end to end: screens, rules, tests, docs, and the container setup. Later slices copy the patterns the first one sets.
 
-The acceptance criteria (A1–A23) come from the MVP scope written for Atoka County EMS.
+The acceptance criteria (A1–A23) come from the MVP scope.
 
 ## Slice 1: Foundation and truck checks
 

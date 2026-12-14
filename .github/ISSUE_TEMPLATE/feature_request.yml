@@ -1,0 +1,48 @@
+name: Feature request
+description: Suggest something DutyBoard should do.
+title: "Feature: "
+labels: ["enhancement"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for the idea. Describe the problem from the station's side first, then the idea. Please don't name your agency or include real names, phone numbers, or patient information.
+  - type: textarea
+    id: problem
+    attributes:
+      label: What's the problem?
+      description: What gets in the way today, and when does it happen?
+      placeholder: Supervisors can't tell who has already worked 48 hours in a row.
+    validations:
+      required: true
+  - type: textarea
+    id: idea
+    attributes:
+      label: What would help?
+      description: Your idea for solving it. Rough is fine.
+    validations:
+      required: true
+  - type: dropdown
+    id: who
+    attributes:
+      label: Who would use it?
+      multiple: true
+      options:
+        - Crew
+        - Supervisor
+        - Administrator
+        - Whoever installs and runs DutyBoard
+    validations:
+      required: true
+  - type: textarea
+    id: today
+    attributes:
+      label: How do you handle it now?
+      description: A workaround, a paper form, another system, or nothing.
+  - type: checkboxes
+    id: neutral
+    attributes:
+      label: Before you submit
+      options:
+        - label: This issue has no agency names, real staff names, phone numbers, or patient information.
+          required: true
