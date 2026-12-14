@@ -24,9 +24,17 @@ if ! grep -qE '^APP_KEY=.+' .env 2>/dev/null; then
     exit 1
 fi
 
-# Wait for PostgreSQL to accept connections.
-until php artisan db:show > /dev/null 2>&1; do
-    echo "Waiting for the database..."
+# Wait for PostgreSQL to accept connections. If it still fails after a
+# few tries, show why, since the cause may not be the database at all.
+tries=0
+until output=$(php artisan db:show 2>&1); do
+    tries=$((tries + 1))
+    if [ $((tries % 5)) -eq 0 ]; then
+        echo "Still can't reach the database after $tries tries. Last error:"
+        echo "$output" | tail -n 20
+    else
+        echo "Waiting for the database..."
+    fi
     sleep 2
 done
 
