@@ -23,7 +23,7 @@ Why these choices: see [decisions 0001–0003](decisions/).
 
 **Development** (`compose.yaml`, today): `app` runs Laravel's built-in server on port 8080, `worker` runs background jobs, and `postgres` holds the data. Your copy of the code is mounted into the containers, so edits show up immediately.
 
-**Production** *(planned, with acceptance criterion A13)*: PHP-FPM behind Caddy, with HTTPS:
+**Production** (`deploy/compose.yaml`): PHP-FPM behind Caddy, with HTTPS. It runs the published images, so the server needs no copy of the code. The [install guide](INSTALL.md) walks through it.
 
 ```
             internet
@@ -40,6 +40,16 @@ Why these choices: see [decisions 0001–0003](decisions/).
 ```
 
 `app` and `worker` run from the same image. Only Caddy is reachable from outside the server.
+
+One `Dockerfile` builds every image, each from its own target:
+
+| Target | Image | What's in it |
+|---|---|---|
+| `dev` | built locally by `compose.yaml` | PHP and Composer. Your code is mounted in |
+| `app` | `ghcr.io/ryan-sawyer/dutyboard` | PHP-FPM, the code, and its packages (no development packages). Runs as `www-data`. Its start-up script (`docker/production/entrypoint.sh`) waits for the database, applies database changes in the `app` container only, and caches settings, routes, and screens |
+| `web` | `ghcr.io/ryan-sawyer/dutyboard-web` | Caddy, its settings (`docker/production/Caddyfile`), and a copy of `public/` |
+
+Pushing a version tag publishes `app` and `web` through `.github/workflows/release.yml` (see [Governance](../GOVERNANCE.md#publishing-a-release)). On every pull request, CI builds both and checks that a fresh install starts over HTTPS and that someone can sign in.
 
 ## How a request flows
 

@@ -1,0 +1,24 @@
+# Kept out of image builds. The dev image mounts your code instead of
+# copying it, so this only shapes the production images.
+.git
+.github
+.env
+.env.*
+!.env.example
+/vendor
+/node_modules
+/deploy
+/docs
+/tests
+phpunit.xml
+.phpunit.cache
+.phpunit.result.cache
+compose.yaml
+storage/logs/*
+storage/framework/cache/data/*
+storage/framework/sessions/*
+storage/framework/testing/*
+storage/framework/views/*
+bootstrap/cache/*.php
+# Keep the placeholder files, so the empty folders exist in the image.
+!storage/**/.gitignore

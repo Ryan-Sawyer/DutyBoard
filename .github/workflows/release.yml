@@ -1,0 +1,69 @@
+# Publishes the production images when the maintainer pushes a version tag,
+# such as v0.1.0:
+#
+#   ghcr.io/<owner>/dutyboard      the app and worker (PHP-FPM)
+#   ghcr.io/<owner>/dutyboard-web  the web server (Caddy)
+#
+# Each image is tagged with the version (0.1.0), the minor version (0.1),
+# and latest. A pre-release tag (v0.2.0-rc.1) gets only its own version.
+# deploy/compose.yaml runs whichever version DUTYBOARD_VERSION names.
+name: Release images
+
+on:
+  push:
+    tags: ["v*.*.*"]
+
+permissions:
+  contents: read
+  packages: write
+
+jobs:
+  publish:
+    name: Publish images
+    runs-on: ubuntu-latest
+
+    strategy:
+      matrix:
+        include:
+          - target: app
+            image: dutyboard
+          - target: web
+            image: dutyboard-web
+
+    steps:
+      - uses: actions/checkout@v7
+
+      # Image names must be lower case.
+      - name: Work out the image name
+        id: name
+        run: echo "image=ghcr.io/${GITHUB_REPOSITORY_OWNER,,}/${{ matrix.image }}" >> "$GITHUB_OUTPUT"
+
+      - uses: docker/setup-qemu-action@v3
+
+      - uses: docker/setup-buildx-action@v3
+
+      - uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - id: meta
+        uses: docker/metadata-action@v5
+        with:
+          images: ${{ steps.name.outputs.image }}
+          tags: |
+            type=semver,pattern={{version}}
+            type=semver,pattern={{major}}.{{minor}}
+
+      # Intel/AMD servers and ARM ones (such as a Raspberry Pi 4 or 5).
+      - uses: docker/build-push-action@v6
+        with:
+          context: .
+          target: ${{ matrix.target }}
+          platforms: linux/amd64,linux/arm64
+          push: true
+          tags: ${{ steps.meta.outputs.tags }}
+          labels: ${{ steps.meta.outputs.labels }}
+          cache-from: type=gha,scope=${{ matrix.target }}
+          cache-to: type=gha,mode=max,scope=${{ matrix.target }}

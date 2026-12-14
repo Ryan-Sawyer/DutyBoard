@@ -100,3 +100,77 @@ jobs:
       - name: Show logs if something failed
         if: failure()
         run: docker compose logs
+
+  production:
+    name: Production containers start over HTTPS
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      # The same targets the release workflow publishes, built locally.
+      - name: Build the production images
+        run: |
+          docker build --target app -t dutyboard:ci .
+          docker build --target web -t dutyboard-web:ci .
+
+      # Follows docs/INSTALL.md, with localhost as the domain, so Caddy
+      # uses a certificate of its own instead of Let's Encrypt.
+      - name: Prepare the install folder
+        run: |
+          mkdir install
+          cp deploy/compose.yaml deploy/.env.example install/
+          cd install
+          cp .env.example .env
+          sed -i "s|^DUTYBOARD_VERSION=.*|DUTYBOARD_VERSION=ci|" .env
+          sed -i "s|^DUTYBOARD_DOMAIN=.*|DUTYBOARD_DOMAIN=localhost|" .env
+          sed -i "s|^APP_KEY=.*|APP_KEY=base64:$(openssl rand -base64 32)|" .env
+          sed -i "s|^DB_PASSWORD=.*|DB_PASSWORD=$(openssl rand -hex 24)|" .env
+          echo "DUTYBOARD_IMAGE=dutyboard" >> .env
+          echo "DUTYBOARD_WEB_IMAGE=dutyboard-web" >> .env
+
+      - name: Start containers
+        working-directory: install
+        run: |
+          docker compose up -d --pull never
+          for i in $(seq 1 60); do
+            if curl -fsSk https://localhost/login > /dev/null; then echo "App is up"; exit 0; fi
+            sleep 5
+          done
+          docker compose logs
+          exit 1
+
+      - name: Check HTTPS, static files and the health check
+        run: |
+          # Plain HTTP is sent to HTTPS.
+          test "$(curl -s -o /dev/null -w '%{http_code}' http://localhost/login)" = "308"
+          # Caddy serves the stylesheet itself.
+          curl -fsSk https://localhost/css/app.css | grep -q "{"
+          # Laravel's health check, through PHP-FPM.
+          curl -fsSk https://localhost/up > /dev/null
+          # Security headers are set.
+          curl -fsSkI https://localhost/login | grep -qi "strict-transport-security"
+
+      - name: Create the first administrator and sign in
+        working-directory: install
+        run: |
+          printf 'Install Check\ninstallcheck\n\nInstallCheck2026\n' \
+            | docker compose exec -T -e SHELL_INTERACTIVE=1 app php artisan dutyboard:create-admin
+          curl -fsSk -c jar.txt https://localhost/login -o login.html
+          token=$(grep -o 'name="_token" value="[^"]*"' login.html | sed 's/.*value="//;s/"//')
+          status=$(curl -sk -b jar.txt -c jar.txt -o /dev/null -w '%{http_code}' \
+            --data-urlencode "_token=$token" -d username=installcheck -d password=InstallCheck2026 \
+            https://localhost/login)
+          test "$status" = "302"
+          curl -fsSk -b jar.txt https://localhost/admin/users | grep -q "Install Check"
+
+      - name: Sample data is refused in production
+        working-directory: install
+        run: |
+          if docker compose exec -T app php artisan db:seed --force; then
+            echo "The sample data seeder ran in production"; exit 1
+          fi
+
+      - name: Show logs if something failed
+        if: failure()
+        working-directory: install
+        run: docker compose logs
