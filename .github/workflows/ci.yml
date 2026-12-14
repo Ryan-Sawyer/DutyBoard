@@ -131,6 +131,8 @@ jobs:
       - name: Start containers
         working-directory: install
         run: |
+          # Only postgres comes from a registry. The DutyBoard images were built above.
+          docker compose pull postgres
           docker compose up -d --pull never
           for i in $(seq 1 60); do
             if curl -fsSk https://localhost/login > /dev/null; then echo "App is up"; exit 0; fi
