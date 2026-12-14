@@ -13,7 +13,7 @@ The first slice sets the structure everything else follows.
 - [x] Sample data seeder: one station, three units, a dozen made-up staff (rotation comes with scheduling)
 - [x] Sign-in, two-step sign-in, and roles: Crew, Supervisor, Administrator (A1, A2)
 - [x] Administrator manages people, including deactivating them and resetting passwords (A1)
-- [ ] Administrator manages units, including taking them out of service (A3)
+- [x] Administrator manages units, including taking them out of service (A3)
 - [ ] Checklist templates with versions (A4)
 - [ ] Crew completes and submits a truck check from a phone. A Fail needs a note (A5)
 - [ ] Supervisor reviews deficiencies with a note (A6)

@@ -21,6 +21,9 @@
         @can('viewAny', App\Models\User::class)
             <a href="{{ route('admin.users.index') }}" @if(request()->routeIs('admin.users.*')) aria-current="page" @endif>People</a>
         @endcan
+        @can('viewAny', App\Models\Unit::class)
+            <a href="{{ route('admin.units.index') }}" @if(request()->routeIs('admin.units.*')) aria-current="page" @endif>Units</a>
+        @endcan
         <a href="{{ route('account') }}" @if(request()->routeIs('account*')) aria-current="page" @endif>Account</a>
     </nav>
 

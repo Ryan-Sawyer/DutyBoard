@@ -70,7 +70,7 @@ Rule of thumb: **components handle the screen, actions handle the rules.** If yo
 | `app/Models/` | One class per table: `User`, `Station`, `Unit`, `AuditLog`, and later `TruckCheck`, `MileageEntry`, `Assignment`, … |
 | `app/Actions/` | Business rules, one class per thing a person can do: `CreateUser`, `DeactivateUser`, and later `SubmitTruckCheck`, `ApproveShiftRequest`, … |
 | `app/Policies/` | Who's allowed to do what, by role and shift |
-| `app/Http/Controllers/` | Screens that are plain forms, such as People |
+| `app/Http/Controllers/` | Screens that are plain forms, such as People and Units |
 | `app/Livewire/` | Screens that update as you type *(planned)* |
 | `app/Providers/FortifyServiceProvider.php` | How sign-in works: username lookup, the deactivated-account check, rate limits |
 | `app/Console/Commands/` | Commands such as `dutyboard:create-admin` for a new install |
