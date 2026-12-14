@@ -14,6 +14,7 @@ services:
     # It isn't passed in as environment variables, so test settings in
     # phpunit.xml can take precedence over it.
     environment:
+      INSTALL_PACKAGES: "true"
       RUN_MIGRATIONS: "true"
     # Run as your own user, so files the app writes (logs, caches) belong to you.
     user: "${DUTYBOARD_UID:-1000}:${DUTYBOARD_GID:-1000}"
