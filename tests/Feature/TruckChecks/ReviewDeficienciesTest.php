@@ -30,7 +30,7 @@ class ReviewDeficienciesTest extends TestCase
             ->assertSee('1 open')
             ->assertDontSee('No issues');
 
-        $this->actingAs(User::factory()->supervisor()->create())->get('/dashboard')
+        $this->actingAs(User::factory()->supervisor()->create())->get('/')
             ->assertOk()->assertSee('1 check has deficiencies to review');
     }
 
