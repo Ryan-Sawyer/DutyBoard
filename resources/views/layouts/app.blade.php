@@ -18,11 +18,19 @@
 
     <nav class="nav" aria-label="Main">
         <a href="{{ route('dashboard') }}" @if(request()->routeIs('dashboard')) aria-current="page" @endif>Dashboard</a>
+        @can('viewAny', App\Models\TruckCheck::class)
+            <a href="{{ route('truck-checks.index') }}" @if(request()->routeIs('truck-checks.*')) aria-current="page" @endif>Truck checks</a>
+        @else
+            <a href="{{ route('truck-checks.create') }}" @if(request()->routeIs('truck-checks.*')) aria-current="page" @endif>Truck check</a>
+        @endcan
         @can('viewAny', App\Models\User::class)
             <a href="{{ route('admin.users.index') }}" @if(request()->routeIs('admin.users.*')) aria-current="page" @endif>People</a>
         @endcan
         @can('viewAny', App\Models\Unit::class)
             <a href="{{ route('admin.units.index') }}" @if(request()->routeIs('admin.units.*')) aria-current="page" @endif>Units</a>
+        @endcan
+        @can('update', App\Models\ChecklistTemplate::class)
+            <a href="{{ route('admin.checklist.edit') }}" @if(request()->routeIs('admin.checklist.*')) aria-current="page" @endif>Checklist</a>
         @endcan
         <a href="{{ route('account') }}" @if(request()->routeIs('account*')) aria-current="page" @endif>Account</a>
     </nav>

@@ -1,8 +1,8 @@
 # Administrator guide
 
-How to set up and look after DutyBoard as an administrator. This guide grows with each part of the app. Right now it covers people and units.
+How to set up and look after DutyBoard as an administrator. This guide grows with each part of the app. Right now it covers people, units, and the truck check checklist.
 
-Only administrators see the **People** and **Units** links in the top bar.
+Only administrators see the **People**, **Units**, and **Checklist** links in the top bar. For how crews complete truck checks and supervisors review them, see the [user guide](USER-GUIDE.md).
 
 ## People
 
@@ -28,6 +28,22 @@ A unit is a truck: an ambulance, an engine, a squad. Crews pick a unit when they
 
 Units can't be deleted, because their history has to stay in the records. Take a retired unit out of service instead.
 
+## Checklist
+
+The checklist is the list of items crews work through on every truck check. Crews can't start a check until there is one, so set it up after your units.
+
+**Set up or change the checklist:** Checklist in the top bar. Each row is one item:
+
+- **Section** groups items on the crew's screen, such as Exterior, Oxygen, or Patient compartment. Start typing to pick a section you already have. A row with no section goes under General.
+- **Item** is what the crew checks, such as "Suction" or "Main tank pressure (psi)". Two items in the same section can't have the same name.
+- **Answered as** is one of **Pass / Fail / N/A**, **Number** (such as mileage or tank pressure), or **Text** (such as a seal number).
+
+Fill in an empty row to add an item, or tick **Remove** to drop one, then choose **Save checklist**. New items go at the end of their section. There are five empty rows each time; save and come back for more.
+
+**Versions:** each save makes a new version. Checks started after you save use the new version. Past checks keep the exact items they were completed with, so changing or removing an item never changes the records. The Versions table shows the last ten saves and who made them. Saving with nothing changed doesn't make a new version.
+
+Keep patient information out of item names. DutyBoard never stores it.
+
 ## The audit trail
 
-Every change on these screens is recorded with who made it and when: adding, changing, deactivating, and reactivating people, turning off someone's two-step sign-in, and adding, changing, and taking units out of service or back. Passwords are never recorded.
+Every change on these screens is recorded with who made it and when: adding, changing, deactivating, and reactivating people, turning off someone's two-step sign-in, adding, changing, and taking units out of service or back, and saving the checklist (with the items added and removed). Submitting a truck check and reviewing one are recorded too. Passwords are never recorded.

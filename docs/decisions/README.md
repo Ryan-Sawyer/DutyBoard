@@ -10,6 +10,7 @@ Short notes on choices that shaped DutyBoard, and why they were made. They save 
 | [0004](0004-sms-only-one-way.md) | Notifications by one-way SMS only | Accepted |
 | [0005](0005-no-patient-data.md) | Never store patient information | Accepted |
 | [0006](0006-sign-in-with-username.md) | Sign in with a username, not an email address | Accepted |
+| [0007](0007-truck-checks-with-plain-forms.md) | Build truck checks with plain forms, and add Livewire when a screen needs it | Proposed |
 
 ## Adding one
 

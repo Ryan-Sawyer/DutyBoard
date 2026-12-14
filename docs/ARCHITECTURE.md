@@ -10,7 +10,7 @@ A one-page map of how DutyBoard is built. Read this before your first change.
 |---|---|
 | **Laravel** (PHP) | The application: routing, rules, database access |
 | **Laravel Fortify** | Sign-in, two-step sign-in, password changes. DutyBoard supplies the screens |
-| **Livewire** *(arrives with truck checks)* | Pages that update as you type, written in PHP and Blade, with no separate JavaScript app |
+| **Livewire** *(arrives with the first screen that needs it, likely scheduling; see [decision 0007](decisions/0007-truck-checks-with-plain-forms.md))* | Pages that update as you type, written in PHP and Blade, with no separate JavaScript app |
 | **PostgreSQL** | The only supported database |
 | **Caddy** | Web server in front of the app. Gets and renews HTTPS certificates automatically |
 | **Docker Compose** | Runs everything on one server |
@@ -51,26 +51,25 @@ A working example from the code today: an administrator deactivates someone.
 4. The controller redirects back with a message, shown by **`resources/views/partials/messages.blade.php`**.
 5. On that person's next click, **`App\Http\Middleware\EnsureAccountIsActive`** signs them out.
 
-Truck checks will follow the same shape, with a Livewire component in place of the controller *(planned)*:
+Truck checks follow the same shape:
 
-1. The browser posts to `/truck-checks`. **`routes/web.php`** sends it to a Livewire component.
-2. The component in **`app/Livewire/`** validates the input using the rules in **`app/Rules/`** (for example, "a Fail needs a note").
-3. The work is done by an **action** in **`app/Actions/`**, such as `SubmitTruckCheck`. Actions are where business rules live. Each one does one thing and is named for it.
-4. The action saves through **models** in **`app/Models/`** (`TruckCheck`, `Deficiency`) and writes an **audit log** entry.
-5. Anything slow, like sending texts, is **queued** as a job in **`app/Jobs/`**, and the `worker` container runs it.
-6. The component re-renders its **Blade view** from **`resources/views/livewire/`**.
+1. The crew's phone posts to `/truck-checks`. **`routes/web.php`** sends it to `TruckCheckController@store`.
+2. **`App\Http\Requests\TruckCheckRequest`** validates the answers against the checklist version the form was opened with (for example, "a Fail needs a note").
+3. The work is done by an **action** in **`app/Actions/`**, here `SubmitTruckCheck`. Actions are where business rules live. Each one does one thing and is named for it.
+4. The action saves through **models** in **`app/Models/`** (`TruckCheck`, `TruckCheckAnswer`) and writes an **audit log** entry. A Fail answer is the deficiency; there's no separate deficiency table.
+5. Anything slow, like sending texts, will be **queued** as a job in **`app/Jobs/`**, and the `worker` container runs it.
 
-Rule of thumb: **components handle the screen, actions handle the rules.** If you're looking for "why can't a crew member do X", look in `app/Actions/` and `app/Policies/`.
+Rule of thumb: **controllers handle the screen, actions handle the rules.** If you're looking for "why can't a crew member do X", look in `app/Actions/` and `app/Policies/`.
 
 ## Folders that matter
 
 | Folder | What's in it |
 |---|---|
 | `app/Enums/` | Fixed lists with rules attached: `Role` and `Certification` (which certification can fill which seat) |
-| `app/Models/` | One class per table: `User`, `Station`, `Unit`, `AuditLog`, and later `TruckCheck`, `MileageEntry`, `Assignment`, … |
-| `app/Actions/` | Business rules, one class per thing a person can do: `CreateUser`, `DeactivateUser`, and later `SubmitTruckCheck`, `ApproveShiftRequest`, … |
+| `app/Models/` | One class per table: `User`, `Station`, `Unit`, `AuditLog`, `ChecklistTemplate`, `ChecklistTemplateVersion`, `TruckCheck`, `TruckCheckAnswer`, and later `MileageEntry`, `Assignment`, … |
+| `app/Actions/` | Business rules, one class per thing a person can do: `CreateUser`, `DeactivateUser`, `SaveChecklist`, `SubmitTruckCheck`, `ReviewTruckCheck`, and later `ApproveShiftRequest`, … |
 | `app/Policies/` | Who's allowed to do what, by role and shift |
-| `app/Http/Controllers/` | Screens that are plain forms, such as People and Units |
+| `app/Http/Controllers/` | Screens that are plain forms, such as People, Units, and truck checks |
 | `app/Livewire/` | Screens that update as you type *(planned)* |
 | `app/Providers/FortifyServiceProvider.php` | How sign-in works: username lookup, the deactivated-account check, rate limits |
 | `app/Console/Commands/` | Commands such as `dutyboard:create-admin` for a new install |
