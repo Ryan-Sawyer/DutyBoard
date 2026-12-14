@@ -1,0 +1,53 @@
+name: Bug report
+description: Something doesn't work, or a screen is confusing.
+title: "Bug: "
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for reporting it. Please don't name your agency or include real names, phone numbers, or patient information. For a security problem, use private reporting instead (see SECURITY.md).
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened?
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to make it happen
+      placeholder: |
+        1. Sign in as a crew member
+        2. Open a truck check
+        3. ...
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: What did you expect instead?
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Version or commit
+      description: The release, or the commit you're running if you built from source.
+  - type: input
+    id: device
+    attributes:
+      label: Device and browser
+      placeholder: iPhone 14, Safari
+  - type: textarea
+    id: screenshots
+    attributes:
+      label: Screenshots
+      description: Drag images here. Blur any real names or numbers first.
+  - type: checkboxes
+    id: neutral
+    attributes:
+      label: Before you submit
+      options:
+        - label: This issue has no agency names, real staff names, phone numbers, or patient information.
+          required: true

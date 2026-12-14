@@ -4,7 +4,7 @@ Truck checks, run mileage, and shift scheduling for fire and EMS agencies.
 
 DutyBoard is a web app that crews use from a phone in the truck bay and supervisors use from a desk. It runs as a set of containers on a server your agency controls. It is open source under the [Apache 2.0 license](LICENSE).
 
-> **Status:** early development. The first release is being built for Atoka County EMS. Nothing here is ready for production use yet. See the [roadmap](docs/ROADMAP.md).
+> **Status:** early development. Nothing here is ready for production use yet. See the [roadmap](docs/ROADMAP.md).
 
 ## What it does
 
@@ -41,6 +41,7 @@ The first run takes a few minutes while it installs PHP packages.
 | Know why something was built the way it was | [Decision records](docs/decisions/) |
 | See what's being built, and in what order | [Roadmap](docs/ROADMAP.md) |
 | Contribute code, docs, or bug reports | [Contributing](CONTRIBUTING.md) |
+| Know who reviews and merges, and how requests are handled | [Governance](GOVERNANCE.md) |
 | Report a security problem | [Security policy](SECURITY.md) |
 
 ## License
