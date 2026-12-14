@@ -7,7 +7,7 @@
 
 FROM composer:2 AS composer
 
-FROM php:8.4-cli-bookworm
+FROM php:8.6-cli-bookworm
 
 RUN apt-get update \
     && apt-get install -y --no-install-recommends libpq-dev libicu-dev libzip-dev unzip \
