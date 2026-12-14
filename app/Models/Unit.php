@@ -7,6 +7,8 @@ use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\HasOne;
 
 /** A truck: an ambulance, an engine, a squad. */
 #[Fillable(['station_id', 'name', 'description'])]
@@ -23,6 +25,18 @@ class Unit extends Model
     public function station(): BelongsTo
     {
         return $this->belongsTo(Station::class);
+    }
+
+    /** @return HasMany<TruckCheck, $this> */
+    public function truckChecks(): HasMany
+    {
+        return $this->hasMany(TruckCheck::class);
+    }
+
+    /** @return HasOne<TruckCheck, $this> */
+    public function latestTruckCheck(): HasOne
+    {
+        return $this->hasOne(TruckCheck::class)->latestOfMany('submitted_at');
     }
 
     public function isInService(): bool

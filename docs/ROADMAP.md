@@ -10,13 +10,13 @@ The first slice sets the structure everything else follows.
 
 - [x] Laravel project and development containers (app, worker, PostgreSQL), `.env.example`
 - [ ] Production containers: PHP-FPM behind Caddy with HTTPS
-- [x] Sample data seeder: one station, three units, a dozen made-up staff (rotation comes with scheduling)
+- [x] Sample data seeder: one station, three units, a dozen made-up staff, a checklist and two checks (rotation comes with scheduling)
 - [x] Sign-in, two-step sign-in, and roles: Crew, Supervisor, Administrator (A1, A2)
 - [x] Administrator manages people, including deactivating them and resetting passwords (A1)
 - [x] Administrator manages units, including taking them out of service (A3)
-- [ ] Checklist templates with versions (A4)
-- [ ] Crew completes and submits a truck check from a phone. A Fail needs a note (A5)
-- [ ] Supervisor reviews deficiencies with a note (A6)
+- [x] Checklist templates with versions (A4)
+- [x] Crew completes and submits a truck check from a phone. A Fail needs a note (A5)
+- [x] Supervisor reviews deficiencies with a note (A6)
 - [x] Audit log, append-only (A12, for what's built so far)
 - [ ] Runs from the published image and compose file over HTTPS (A13)
 - [x] CI: tests on PostgreSQL, Pint, `composer audit`, and a container start-up check on every pull request

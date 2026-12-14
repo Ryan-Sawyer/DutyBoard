@@ -1,9 +1,11 @@
 <?php
 
 use App\Http\Controllers\AccountController;
+use App\Http\Controllers\Admin\ChecklistController;
 use App\Http\Controllers\Admin\UnitController;
 use App\Http\Controllers\Admin\UserController;
 use App\Http\Controllers\DashboardController;
+use App\Http\Controllers\TruckCheckController;
 use Illuminate\Support\Facades\Route;
 
 // Sign-in, sign-out, two-step sign-in, and password changes are routed by
@@ -17,7 +19,16 @@ Route::middleware('auth')->group(function () {
         ->middleware('password.confirm')
         ->name('account.two-step');
 
-    // Admin → People and Units. The controllers check that the person is an administrator.
+    // Truck checks. Everyone completes them; supervisors see the list and
+    // review deficiencies. There are no edit or delete routes: a submitted
+    // check is locked. The controller checks who can do what.
+    Route::get('truck-checks', [TruckCheckController::class, 'index'])->name('truck-checks.index');
+    Route::get('truck-checks/create', [TruckCheckController::class, 'create'])->name('truck-checks.create');
+    Route::post('truck-checks', [TruckCheckController::class, 'store'])->name('truck-checks.store');
+    Route::get('truck-checks/{truckCheck}', [TruckCheckController::class, 'show'])->name('truck-checks.show');
+    Route::post('truck-checks/{truckCheck}/review', [TruckCheckController::class, 'review'])->name('truck-checks.review');
+
+    // Admin → People, Units, and Checklist. The controllers check that the person is an administrator.
     Route::prefix('admin')->name('admin.')->group(function () {
         Route::resource('users', UserController::class)->except(['show', 'destroy']);
         Route::post('users/{user}/deactivate', [UserController::class, 'deactivate'])->name('users.deactivate');
@@ -27,5 +38,8 @@ Route::middleware('auth')->group(function () {
         Route::resource('units', UnitController::class)->except(['show', 'destroy']);
         Route::post('units/{unit}/out-of-service', [UnitController::class, 'outOfService'])->name('units.out-of-service');
         Route::post('units/{unit}/return-to-service', [UnitController::class, 'returnToService'])->name('units.return-to-service');
+
+        Route::get('checklist', [ChecklistController::class, 'edit'])->name('checklist.edit');
+        Route::put('checklist', [ChecklistController::class, 'update'])->name('checklist.update');
     });
 });

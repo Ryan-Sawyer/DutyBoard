@@ -141,6 +141,58 @@ tr.inactive td { color: var(--muted); }
 .qr svg { display: block; width: 180px; height: 180px; }
 .recovery-codes { font: 14px/1.8 ui-monospace, Menlo, Consolas, monospace; background: var(--bg); padding: 12px 16px; border-radius: 8px; columns: 2; }
 
+/* ---------- Truck checks ---------- */
+
+/* One checklist item on the crew's form. */
+.item { border: 0; margin: 0; padding: 12px 0; border-bottom: 1px solid var(--line); min-width: 0; }
+.item:last-child { border-bottom: 0; }
+.item legend { font-weight: 600; padding: 0; margin-bottom: 8px; }
+.item label { margin-bottom: 0; }
+.item.has-error legend, .item.has-error > label { color: var(--red); }
+
+/* Pass / Fail / N/A as three large buttons, easy to hit with a glove on. */
+.seg { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.seg label { margin: 0; position: relative; }
+.seg input { position: absolute; opacity: 0; width: 1px; height: 1px; margin: 0; }
+.seg span {
+  display: block; text-align: center; padding: 11px 6px; border-radius: 8px;
+  border: 1px solid var(--control); background: var(--card); color: var(--ink); font-size: 15px; cursor: pointer;
+}
+.seg input:focus-visible + span { outline: 2px solid var(--blue); outline-offset: 2px; }
+.seg .pass input:checked + span { background: var(--green-bg); border-color: var(--green); color: var(--green); }
+.seg .fail input:checked + span { background: var(--red-bg); border-color: var(--red); color: var(--red); }
+.seg .na input:checked + span { background: var(--line); border-color: var(--ink-2); }
+.pass-fail .note { margin-top: 10px; }
+/* The note is for a Fail or N/A, so hide it once Pass is picked. Browsers without :has() just keep it showing. */
+.pass-fail:has(.pass input:checked) .note { display: none; }
+
+/* A submitted check. */
+.answer { display: flex; justify-content: space-between; gap: 10px; flex-wrap: wrap; padding: 8px 0; border-bottom: 1px solid var(--line); }
+.answer:last-child { border-bottom: 0; }
+.answer.fail strong { color: var(--red); }
+.answer-note { flex-basis: 100%; color: var(--ink-2); font-size: 14px; }
+.deficiency { padding: 8px 0; border-bottom: 1px solid var(--line); }
+.review { margin-top: 12px; padding: 12px; border-radius: 8px; background: var(--blue-bg); }
+.review-form { margin-top: 12px; }
+
+/* Links that switch between lists, such as Needs review / All checks. */
+.subtabs { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 12px; }
+.subtabs a { padding: 6px 12px; border-radius: 99px; text-decoration: none; color: var(--ink-2); border: 1px solid var(--line); background: var(--card); font-size: 14px; font-weight: 600; }
+.subtabs a[aria-current="page"] { background: var(--solid); border-color: var(--solid); color: var(--on-solid); }
+.filters { display: flex; gap: 0 12px; align-items: flex-end; flex-wrap: wrap; }
+.filters label { flex: 1 1 140px; }
+.filters .button { margin-bottom: 12px; }
+.pager { margin-top: 12px; }
+
+/* Admin checklist editor: one row per item. */
+.editor-row { display: grid; grid-template-columns: 1fr 2fr 1fr 70px; gap: 0 10px; align-items: center; padding: 4px 0; }
+.editor-row label { margin-bottom: 0; }
+.editor-row .field-error { grid-column: 1 / -1; }
+.editor-row.has-error input, .editor-row.has-error select { border-color: var(--red); }
+.editor-head { color: var(--muted); font-size: 12px; font-weight: 600; text-transform: uppercase; letter-spacing: .4px; }
+.editor-row .remove { text-align: center; }
+.editor-row .remove input { display: inline-block; width: auto; }
+
 /* ---------- Phone width ---------- */
 
 .show-on-phone { display: none; }
@@ -155,6 +207,8 @@ tr.inactive td { color: var(--muted); }
   .show-on-phone { display: block; }
   td.actions { white-space: normal; }
   td.actions .button { display: block; width: 100%; margin: 3px 0; text-align: center; }
+  .editor-row { grid-template-columns: 1fr; gap: 6px; padding: 12px 0; border-bottom: 1px solid var(--line); }
+  .editor-row .remove { text-align: left; display: flex; gap: 8px; align-items: center; }
 }
 
 @media (prefers-reduced-motion: reduce) {
