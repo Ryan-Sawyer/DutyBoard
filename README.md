@@ -37,6 +37,7 @@ The first run takes a few minutes while it installs PHP packages.
 
 | If you want to… | Read |
 |---|---|
+| Set up people and units as an administrator | [Administrator guide](docs/ADMIN-GUIDE.md) |
 | Understand how the code is organized | [Architecture](docs/ARCHITECTURE.md) |
 | Know why something was built the way it was | [Decision records](docs/decisions/) |
 | See what's being built, and in what order | [Roadmap](docs/ROADMAP.md) |
