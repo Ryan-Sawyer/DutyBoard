@@ -7,7 +7,10 @@
 
 FROM composer:2 AS composer
 
-FROM php:8.6-cli-bookworm
+# Keep this on the PHP version CI tests with (php-version in ci.yml).
+# On PHP 8.6, artisan's console output crashes inside nunomaduro/termwind
+# (mb_strimwidth in Styles::trimText), so the containers never start.
+FROM php:8.4-cli-bookworm
 
 RUN apt-get update \
     && apt-get install -y --no-install-recommends libpq-dev libicu-dev libzip-dev unzip \
