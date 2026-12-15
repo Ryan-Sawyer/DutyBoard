@@ -33,11 +33,13 @@ Then open http://localhost:8080 and sign in as `dwhitfield` (administrator), `te
 
 The first run takes a few minutes while it installs PHP packages.
 
+This local copy is for trying DutyBoard and for development. To run it for real on your agency's server, with HTTPS, follow the [deployment guide](docs/DEPLOYMENT.md).
+
 ## Documentation
 
 | If you want to… | Read |
 |---|---|
-| Install DutyBoard on your agency's server, back it up, or upgrade it | [Install guide](docs/INSTALL.md) |
+| Install DutyBoard on your agency's server, set it up for your staff, back it up, or upgrade it | [Deployment guide](docs/DEPLOYMENT.md) |
 | Complete a truck check, or review one as a supervisor | [User guide](docs/USER-GUIDE.md) |
 | Set up people, units, and the checklist as an administrator | [Administrator guide](docs/ADMIN-GUIDE.md) |
 | Understand how the code is organized | [Architecture](docs/ARCHITECTURE.md) |

@@ -8,9 +8,9 @@ mkdir -p storage/app/private storage/app/public storage/logs \
     storage/framework/cache/data storage/framework/sessions storage/framework/views
 
 # The app can't run without an encryption key. It's in the .env file next
-# to compose.yaml. See docs/INSTALL.md for how to make one.
+# to compose.yaml. See docs/DEPLOYMENT.md for how to make one.
 if [ -z "$APP_KEY" ]; then
-    echo "APP_KEY is empty. Set it in .env (see docs/INSTALL.md), then start again."
+    echo "APP_KEY is empty. Set it in .env (see docs/DEPLOYMENT.md), then start again."
     exit 1
 fi
 

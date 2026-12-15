@@ -113,7 +113,7 @@ jobs:
           docker build --target app -t dutyboard:ci .
           docker build --target web -t dutyboard-web:ci .
 
-      # Follows docs/INSTALL.md, with localhost as the domain, so Caddy
+      # Follows docs/DEPLOYMENT.md, with localhost as the domain, so Caddy
       # uses a certificate of its own instead of Let's Encrypt.
       - name: Prepare the install folder
         run: |
