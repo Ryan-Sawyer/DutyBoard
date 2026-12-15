@@ -5,7 +5,7 @@
 #
 #   docker compose up -d
 #
-# docs/INSTALL.md walks through the whole setup, and upgrades.
+# docs/DEPLOYMENT.md walks through the whole setup, and upgrades.
 
 name: dutyboard
 

@@ -70,7 +70,7 @@ git tag -a v0.1.0 -m "DutyBoard 0.1.0"
 git push origin v0.1.0
 ```
 
-Then write the release notes on GitHub's releases page, including anything an install has to do by hand when it upgrades. Installs pick a version with `DUTYBOARD_VERSION` (see the [install guide](docs/INSTALL.md)).
+Then write the release notes on GitHub's releases page, including anything an install has to do by hand when it upgrades. Installs pick a version with `DUTYBOARD_VERSION` (see the [deployment guide](docs/DEPLOYMENT.md)).
 
 The first time the workflow runs, GitHub creates the `dutyboard` and `dutyboard-web` packages as private. Make both public in the package settings, so installs can download them without signing in.
 

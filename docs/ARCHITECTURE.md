@@ -23,7 +23,7 @@ Why these choices: see [decisions 0001–0003](decisions/).
 
 **Development** (`compose.yaml`, today): `app` runs Laravel's built-in server on port 8080, `worker` runs background jobs, and `postgres` holds the data. Your copy of the code is mounted into the containers, so edits show up immediately.
 
-**Production** (`deploy/compose.yaml`): PHP-FPM behind Caddy, with HTTPS. It runs the published images, so the server needs no copy of the code. The [install guide](INSTALL.md) walks through it.
+**Production** (`deploy/compose.yaml`): PHP-FPM behind Caddy, with HTTPS. It runs the published images, so the server needs no copy of the code. The [deployment guide](DEPLOYMENT.md) walks through it.
 
 ```
             internet
