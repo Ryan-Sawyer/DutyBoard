@@ -1,6 +1,6 @@
 # User guide
 
-How to use DutyBoard day to day, for crews and supervisors. This guide grows with each part of the app. Right now it covers truck checks.
+How to use DutyBoard day to day, for crews and supervisors. This guide grows with each part of the app. Right now it covers truck checks and run mileage.
 
 For setting up people, units, and the checklist, see the [administrator guide](ADMIN-GUIDE.md).
 
@@ -43,3 +43,34 @@ On the **Truck checks** screen:
 Narrow any list by **unit** and by **date** (From and To), then choose **Show**. Out-of-service units are in the unit list, so their history stays easy to find. The list shows 50 checks at a time, newest first; use **Older** and **Newer** to page through.
 
 Times are shown in the server's time zone (UTC) for now. A time zone setting for your agency comes with scheduling.
+
+## Entering run mileage
+
+Log each run's odometer readings from your phone after the run.
+
+1. Tap **Enter run mileage** on the dashboard, or **Run mileage** in the top bar.
+2. Pick the **unit**. Each unit in the list shows its last end reading, which should be where this run starts.
+3. Check the **date of the run** (today is filled in) and enter the **run number**.
+4. Enter the **start** and **end odometer**, in whole miles.
+5. Tick everyone who was **on the run**. You're ticked already.
+6. Tap **Save mileage**.
+
+DutyBoard works out the miles and fills in your name and the time you saved it.
+
+**If the readings don't add up,** DutyBoard warns you before saving:
+
+- the end reading is lower than the start, or
+- the start doesn't match the unit's last end reading.
+
+Most of the time that's a typo, so fix the number and save again. If the readings really are right, for example because the unit was moved without a run being logged, tick **These readings are right** and save. The entry is kept with the warning, and a supervisor can see it.
+
+**After you save,** the entry is locked. If you made a mistake, tell your supervisor. Supervisor corrections, which keep the original reading and the reason, are coming next.
+
+**Keep patient information out.** The run number is all DutyBoard needs. Never enter a patient's name or an address.
+
+## Looking back through run mileage (supervisors)
+
+**Run mileage** in the top bar lists every entry, newest first, with its miles. **With warnings** narrows it to entries saved with a warning, so you can check them. Narrow by **unit** and **date** the same way as truck checks. Open an entry to see its readings, the crew, and any warning.
+
+The dashboard shows each unit's current odometer, taken from its latest entry.
+

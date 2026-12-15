@@ -31,6 +31,14 @@
 </div>
 
 <div class="card">
+    <div class="row">
+        <h2 style="margin:0">Run mileage</h2>
+        <span class="spacer"></span>
+        <a class="button primary" href="{{ route('mileage.create') }}">Enter run mileage</a>
+    </div>
+</div>
+
+<div class="card">
     <h2>Units</h2>
     @foreach ($units as $unit)
         <div class="list-item">
@@ -41,6 +49,9 @@
                         Last checked {{ $unit->latestTruckCheck->submitted_at->format('M j, H:i') }}
                     @else
                         No truck checks yet
+                    @endif
+                    @if ($unit->latestMileageEntry)
+                        · odometer {{ number_format($unit->latestMileageEntry->end_odometer) }}
                     @endif
                 </span>
             </span>
@@ -55,6 +66,6 @@
 
 <div class="card">
     <h2>Coming next</h2>
-    <p class="hint">Run mileage and the schedule are being built next. See the roadmap in the project repository.</p>
+    <p class="hint">The schedule is being built next. See the roadmap in the project repository.</p>
 </div>
 @endsection

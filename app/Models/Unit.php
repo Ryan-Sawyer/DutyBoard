@@ -39,6 +39,23 @@ class Unit extends Model
         return $this->hasOne(TruckCheck::class)->latestOfMany('submitted_at');
     }
 
+    /** @return HasMany<MileageEntry, $this> */
+    public function mileageEntries(): HasMany
+    {
+        return $this->hasMany(MileageEntry::class);
+    }
+
+    /**
+     * The unit's latest run mileage entry. Its end reading is the unit's
+     * current odometer.
+     *
+     * @return HasOne<MileageEntry, $this>
+     */
+    public function latestMileageEntry(): HasOne
+    {
+        return $this->hasOne(MileageEntry::class)->ofMany(['run_date' => 'max', 'id' => 'max']);
+    }
+
     public function isInService(): bool
     {
         return $this->out_of_service_at === null;

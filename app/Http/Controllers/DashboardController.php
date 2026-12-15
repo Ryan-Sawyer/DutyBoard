@@ -16,7 +16,7 @@ class DashboardController extends Controller
 
         return view('dashboard', [
             'user' => $user,
-            'units' => Unit::with(['station', 'latestTruckCheck'])->orderBy('name')->get(),
+            'units' => Unit::with(['station', 'latestTruckCheck', 'latestMileageEntry'])->orderBy('name')->get(),
             // Only supervisors and administrators review deficiencies (A6).
             'openDeficiencies' => $user->can('viewAny', TruckCheck::class)
                 ? TruckCheck::needingReview()->count()

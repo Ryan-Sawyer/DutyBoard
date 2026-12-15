@@ -184,6 +184,11 @@ tr.inactive td { color: var(--muted); }
 .filters .button { margin-bottom: 12px; }
 .pager { margin-top: 12px; }
 
+/* Checkboxes with their words beside them, such as the crew on a run. */
+.check-label { display: flex; gap: 8px; align-items: center; font-weight: 400; font-size: 15px; color: var(--ink); margin-bottom: 0; }
+.check-label input { display: inline-block; width: auto; margin: 0; }
+.crew-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 8px 12px; }
+
 /* Admin checklist editor: one row per item. */
 .editor-row { display: grid; grid-template-columns: 1fr 2fr 1fr 70px; gap: 0 10px; align-items: center; padding: 4px 0; }
 .editor-row label { margin-bottom: 0; }
