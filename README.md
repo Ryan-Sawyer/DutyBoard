@@ -37,6 +37,7 @@ The first run takes a few minutes while it installs PHP packages.
 
 | If you want to… | Read |
 |---|---|
+| Install DutyBoard on your agency's server, back it up, or upgrade it | [Install guide](docs/INSTALL.md) |
 | Complete a truck check, or review one as a supervisor | [User guide](docs/USER-GUIDE.md) |
 | Set up people, units, and the checklist as an administrator | [Administrator guide](docs/ADMIN-GUIDE.md) |
 | Understand how the code is organized | [Architecture](docs/ARCHITECTURE.md) |

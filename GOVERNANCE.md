@@ -60,6 +60,20 @@ When you write an issue or a pull request, describe the need ("supervisors need 
 
 Settled choices are written up as [decision records](docs/decisions/). To change one, open an issue that addresses the reasons in the record. New records arrive by pull request like any other change.
 
+## Publishing a release
+
+Only the maintainer publishes a release. Pushing a version tag starts the [release workflow](.github/workflows/release.yml), which builds the production images and publishes them to the GitHub Container Registry:
+
+```bash
+git checkout main && git pull
+git tag -a v0.1.0 -m "DutyBoard 0.1.0"
+git push origin v0.1.0
+```
+
+Then write the release notes on GitHub's releases page, including anything an install has to do by hand when it upgrades. Installs pick a version with `DUTYBOARD_VERSION` (see the [install guide](docs/INSTALL.md)).
+
+The first time the workflow runs, GitHub creates the `dutyboard` and `dutyboard-web` packages as private. Make both public in the package settings, so installs can download them without signing in.
+
 ## Changing this document
 
 Changes to this page go through a pull request that the maintainer merges.

@@ -9,7 +9,7 @@ The acceptance criteria (A1–A23) come from the MVP scope.
 The first slice sets the structure everything else follows.
 
 - [x] Laravel project and development containers (app, worker, PostgreSQL), `.env.example`
-- [ ] Production containers: PHP-FPM behind Caddy with HTTPS
+- [x] Production containers: PHP-FPM behind Caddy with HTTPS
 - [x] Sample data seeder: one station, three units, a dozen made-up staff, a checklist and two checks (rotation comes with scheduling)
 - [x] Sign-in, two-step sign-in, and roles: Crew, Supervisor, Administrator (A1, A2)
 - [x] Administrator manages people, including deactivating them and resetting passwords (A1)
@@ -18,9 +18,9 @@ The first slice sets the structure everything else follows.
 - [x] Crew completes and submits a truck check from a phone. A Fail needs a note (A5)
 - [x] Supervisor reviews deficiencies with a note (A6)
 - [x] Audit log, append-only (A12, for what's built so far)
-- [ ] Runs from the published image and compose file over HTTPS (A13)
+- [ ] Runs from the published image and compose file over HTTPS (A13). Ready; checked off once the first release is published
 - [x] CI: tests on PostgreSQL, Pint, `composer audit`, and a container start-up check on every pull request
-- [ ] Docs: install guide, admin guide for this slice, architecture updated
+- [x] Docs: install guide, admin guide for this slice, architecture updated
 
 ## Slice 2: Run mileage and reports
 

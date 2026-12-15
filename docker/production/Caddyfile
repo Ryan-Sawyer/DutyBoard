@@ -1,0 +1,30 @@
+# DutyBoard's web server. Caddy gets and renews the HTTPS certificate for
+# DUTYBOARD_DOMAIN by itself and sends plain HTTP visitors to HTTPS.
+#
+# For a domain on the internet, Caddy uses Let's Encrypt. That needs the
+# domain's DNS pointing at this server, and ports 80 and 443 open to it.
+# For "localhost" it makes a certificate of its own (for testing only).
+
+{$DUTYBOARD_DOMAIN:localhost} {
+	root * /var/www/html/public
+
+	encode zstd gzip
+
+	header {
+		# Browsers remember to use HTTPS for a year.
+		Strict-Transport-Security "max-age=31536000"
+		X-Content-Type-Options "nosniff"
+		X-Frame-Options "DENY"
+		Referrer-Policy "strict-origin-when-cross-origin"
+		-Server
+	}
+
+	# Styles, images and other files in public/ are served directly.
+	# Everything else goes to PHP-FPM in the app container.
+	php_fastcgi app:9000
+	file_server
+
+	log {
+		output stderr
+	}
+}
