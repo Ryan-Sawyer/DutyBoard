@@ -6,7 +6,13 @@
 #   docker compose up -d
 #
 # docs/DEPLOYMENT.md walks through the whole setup, and upgrades.
+#
+# To run behind a reverse proxy that handles HTTPS, add
+# compose.behind-proxy.yaml as well. See "Running behind a reverse proxy"
+# in docs/DEPLOYMENT.md.
 
+# Containers and data volumes are named after this. COMPOSE_PROJECT_NAME in
+# .env replaces it, which lets several installs share one server.
 name: dutyboard
 
 x-app: &app
@@ -42,6 +48,8 @@ services:
     restart: unless-stopped
     environment:
       DUTYBOARD_DOMAIN: ${DUTYBOARD_DOMAIN:?Set DUTYBOARD_DOMAIN in .env}
+      # Only used behind a reverse proxy. Never empty, or Caddy won't start.
+      DUTYBOARD_TRUSTED_PROXIES: ${DUTYBOARD_TRUSTED_PROXIES:-127.0.0.1/32}
     ports:
       - "80:80"
       - "443:443"

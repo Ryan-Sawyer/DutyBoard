@@ -1,0 +1,27 @@
+# Add-on for running DutyBoard behind a reverse proxy, such as Nginx Proxy
+# Manager, that handles HTTPS and the certificate in front of it.
+#
+# Turn it on by adding this line to .env, next to compose.yaml:
+#
+#   COMPOSE_FILE=compose.yaml:compose.behind-proxy.yaml
+#
+# Then the usual commands (docker compose up -d, and the rest) use both
+# files. "Running behind a reverse proxy" in docs/DEPLOYMENT.md has the
+# settings and the proxy's side. Needs Docker Compose 2.24.4 or newer.
+
+services:
+  web:
+    # Plain HTTP on one port of your choosing, instead of ports 80 and 443.
+    # Several installs can then share a server, each on its own port.
+    ports: !override
+      - "${DUTYBOARD_PROXY_BIND:?Set DUTYBOARD_PROXY_BIND in .env}:${DUTYBOARD_PROXY_PORT:?Set DUTYBOARD_PROXY_PORT in .env}:80"
+    environment:
+      # For this container only: Caddy serves plain HTTP on port 80 and
+      # never asks for a certificate. The proxy does HTTPS. The app still
+      # uses the real web address from .env for its links.
+      DUTYBOARD_DOMAIN: ":80"
+      DUTYBOARD_TRUSTED_PROXIES: ${DUTYBOARD_TRUSTED_PROXIES:?Set DUTYBOARD_TRUSTED_PROXIES in .env}
+
+  app:
+    environment:
+      DUTYBOARD_TRUSTED_PROXIES: ${DUTYBOARD_TRUSTED_PROXIES:?Set DUTYBOARD_TRUSTED_PROXIES in .env}

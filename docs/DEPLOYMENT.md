@@ -15,7 +15,7 @@ The server needs no copy of DutyBoard's code: it downloads ready-made images for
 
 > To try DutyBoard on your own computer with sample data instead, follow [Try it locally](../README.md#try-it-locally). This guide is for a real install.
 
-**In this guide:** [Plan the server](#plan-the-server) · [Install](#install) · [Set DutyBoard up for your agency](#set-dutyboard-up-for-your-agency) · [Before staff start using it](#before-staff-start-using-it) · [Everyday commands](#everyday-commands) · [Backups](#backups) · [Upgrading](#upgrading) · [When something goes wrong](#when-something-goes-wrong)
+**In this guide:** [Plan the server](#plan-the-server) · [Install](#install) · [Set DutyBoard up for your agency](#set-dutyboard-up-for-your-agency) · [Before staff start using it](#before-staff-start-using-it) · [Everyday commands](#everyday-commands) · [Backups](#backups) · [Upgrading](#upgrading) · [When something goes wrong](#when-something-goes-wrong) · [Running behind a reverse proxy](#running-behind-a-reverse-proxy)
 
 ## Plan the server
 
@@ -36,6 +36,8 @@ Any of these work, as long as the server meets the list above:
 - **A small ARM computer**, such as a Raspberry Pi 4 or 5 running a 64-bit operating system. The images are built for ARM too.
 
 Whichever you choose, staff need to reach it from their phones in the truck bay, so plan for it to be up around the clock.
+
+If a reverse proxy such as Nginx Proxy Manager already handles HTTPS for your sites, or you want several installs on one server, see [Running behind a reverse proxy](#running-behind-a-reverse-proxy).
 
 ### What isn't supported yet
 
@@ -193,6 +195,7 @@ Copy the `.dump` file somewhere off the server. Keep it with your copy of `.env`
    VERSION=0.2.0
    sudo curl -fsSL -o compose.yaml "https://raw.githubusercontent.com/Ryan-Sawyer/DutyBoard/v$VERSION/deploy/compose.yaml"
    ```
+   Behind a reverse proxy, download the new `compose.behind-proxy.yaml` the same way.
 4. Set `DUTYBOARD_VERSION` in `.env` to the new version, and compare `.env` with the new version's [.env.example](../deploy/.env.example) for any new settings.
 5. Download the new images and start them:
    ```bash
@@ -217,3 +220,54 @@ The app applies database changes when it starts. Staff may see an error page for
 ## Trying the production setup without a web address
 
 On a test machine, set `DUTYBOARD_DOMAIN=localhost` in `.env`. Caddy makes a certificate of its own instead of asking Let's Encrypt, so your browser shows a warning you'll have to accept. Don't use this for a real install.
+
+## Running behind a reverse proxy
+
+Use this when a reverse proxy, such as Nginx Proxy Manager, handles HTTPS in front of DutyBoard. It also lets several installs share one server, each on its own port, with the proxy sending each web address to the right one. Each install still has its own containers and database.
+
+How it works: the proxy holds the HTTPS certificate and forwards visitors to the install over plain HTTP, on a port you choose. The install believes only the proxy about how visitors arrived, so links stay on `https://` and nobody else can fake it.
+
+You need Docker Compose 2.24.4 or newer (`docker compose version`).
+
+### 1. Download the extra file
+
+Follow [Install](#install) as usual, but skip steps 1 and 2 for this server: the web address points at the proxy instead, and ports 80 and 443 stay closed here. In step 3, download one more file into the install's folder:
+
+```bash
+sudo curl -fsSL -o compose.behind-proxy.yaml "https://raw.githubusercontent.com/Ryan-Sawyer/DutyBoard/v$VERSION/deploy/compose.behind-proxy.yaml"
+```
+
+For several installs, give each its own folder, such as `/opt/dutyboard-station1` and `/opt/dutyboard-station2`.
+
+### 2. Add the proxy settings
+
+In step 4, fill in `.env` as usual, with `DUTYBOARD_DOMAIN` set to the address staff will use. Then remove the `#` from these lines at the end of the file and set them:
+
+| Setting | What to put |
+|---|---|
+| `COMPOSE_FILE` | Leave as `compose.yaml:compose.behind-proxy.yaml`. The usual commands then use both files. |
+| `COMPOSE_PROJECT_NAME` | A name for this install, different for each install on the server. Set it before the first start and never change it: the data is stored under this name. |
+| `DUTYBOARD_PROXY_BIND` | The address on this server that the proxy connects to. Use the server's private network address when the proxy is on another server. |
+| `DUTYBOARD_PROXY_PORT` | The port the proxy connects to, such as `8081`. Different for each install. |
+| `DUTYBOARD_TRUSTED_PROXIES` | The proxy's IP address, as this server sees it. Several go on one line, separated by spaces. |
+
+If you aren't sure of the proxy's address, start DutyBoard with your best guess, visit it through the proxy, and look for `remote_ip` in `sudo docker compose logs --tail 5 web`. Change the setting and run `sudo docker compose up -d`.
+
+### 3. Open the port to the proxy only
+
+Allow the install's port from the proxy's address and nothing else. With `ufw`, for example:
+
+```bash
+sudo ufw allow from 10.108.0.2 to any port 8081 proto tcp
+```
+
+A cloud provider's own firewall needs the same rule.
+
+### 4. Start DutyBoard and add it to the proxy
+
+Start it as in step 5 (`sudo docker compose up -d`) and create the first administrator as in step 6. In the proxy, add the web address and forward it over plain HTTP to `DUTYBOARD_PROXY_BIND` and `DUTYBOARD_PROXY_PORT`. In Nginx Proxy Manager that's a new **Proxy Host** with the scheme `http`, plus a Let's Encrypt certificate with **Force SSL** turned on on its SSL tab.
+
+Then open `https://` and the web address. You should see the sign-in page with a padlock. Sign in, and check that the address bar still starts with `https://` afterwards. If it switches to `http://`, `DUTYBOARD_TRUSTED_PROXIES` doesn't match the proxy's address.
+
+Run every command for an install, including [backups](#backups) and [upgrades](#upgrading), from that install's folder.
+

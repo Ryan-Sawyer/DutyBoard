@@ -176,3 +176,132 @@ jobs:
         if: failure()
         working-directory: install
         run: docker compose logs
+
+  behind-proxy:
+    name: Two installs start behind a reverse proxy
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Build the production images
+        run: |
+          docker build --target app -t dutyboard:ci .
+          docker build --target web -t dutyboard-web:ci .
+
+      # Follows "Running behind a reverse proxy" in docs/DEPLOYMENT.md: two
+      # installs on one server, each on its own port. The trusted proxy is
+      # filled in once the installs' networks exist (next step).
+      - name: Prepare two install folders
+        run: |
+          for n in 1 2; do
+            mkdir "install$n"
+            cp deploy/compose.yaml deploy/compose.behind-proxy.yaml deploy/.env.example "install$n/"
+            cp deploy/.env.example "install$n/.env"
+            sed -i \
+              -e "s|^DUTYBOARD_VERSION=.*|DUTYBOARD_VERSION=ci|" \
+              -e "s|^DUTYBOARD_DOMAIN=.*|DUTYBOARD_DOMAIN=station$n.localhost|" \
+              -e "s|^APP_KEY=.*|APP_KEY=base64:$(openssl rand -base64 32)|" \
+              -e "s|^DB_PASSWORD=.*|DB_PASSWORD=$(openssl rand -hex 24)|" \
+              -e "s|^#COMPOSE_FILE=|COMPOSE_FILE=|" \
+              -e "s|^#COMPOSE_PROJECT_NAME=.*|COMPOSE_PROJECT_NAME=dutyboard-station$n|" \
+              -e "s|^#DUTYBOARD_PROXY_BIND=.*|DUTYBOARD_PROXY_BIND=127.0.0.1|" \
+              -e "s|^#DUTYBOARD_PROXY_PORT=.*|DUTYBOARD_PROXY_PORT=808$n|" \
+              -e "s|^#DUTYBOARD_TRUSTED_PROXIES=.*|DUTYBOARD_TRUSTED_PROXIES=127.0.0.1|" \
+              "install$n/.env"
+            echo "DUTYBOARD_IMAGE=dutyboard" >> "install$n/.env"
+            echo "DUTYBOARD_WEB_IMAGE=dutyboard-web" >> "install$n/.env"
+          done
+
+      - name: Start both installs
+        run: |
+          docker pull postgres:16-alpine
+          for n in 1 2; do
+            (cd "install$n" && docker compose up -d --pull never)
+          done
+          # The stand-in proxy below runs on this machine and reaches each
+          # install through Docker's port forwarding, so the install sees it
+          # at its network's gateway address. Trust that address only, the
+          # way a real install trusts only its proxy's address.
+          for n in 1 2; do
+            gateway=$(docker network inspect "dutyboard-station${n}_default" -f '{{(index .IPAM.Config 0).Gateway}}')
+            echo "Install $n trusts $gateway"
+            sed -i "s|^DUTYBOARD_TRUSTED_PROXIES=.*|DUTYBOARD_TRUSTED_PROXIES=$gateway|" "install$n/.env"
+            (cd "install$n" && docker compose up -d --pull never)
+          done
+          for port in 8081 8082; do
+            for i in $(seq 1 60); do
+              if curl -fsS "http://127.0.0.1:$port/login" > /dev/null; then
+                echo "Install on port $port is up"
+                continue 2
+              fi
+              sleep 5
+            done
+            echo "Install on port $port didn't start"
+            exit 1
+          done
+
+      # Stands in for Nginx Proxy Manager: HTTPS with a certificate of its
+      # own, and each web address forwarded to its install's port.
+      - name: Start a stand-in reverse proxy
+        run: |
+          cat > proxy.Caddyfile <<'CADDY'
+          station1.localhost {
+              tls internal
+              reverse_proxy 127.0.0.1:8081
+          }
+          station2.localhost {
+              tls internal
+              reverse_proxy 127.0.0.1:8082
+          }
+          CADDY
+          docker run -d --name proxy --network host \
+            -v "$PWD/proxy.Caddyfile:/etc/caddy/Caddyfile:ro" caddy:2-alpine
+          for i in $(seq 1 30); do
+            if curl -fsSk --resolve station1.localhost:443:127.0.0.1 https://station1.localhost/up > /dev/null; then
+              echo "Proxy is up"; exit 0
+            fi
+            sleep 2
+          done
+          docker logs proxy
+          exit 1
+
+      - name: Each address reaches its own install, with https links
+        run: |
+          for n in 1 2; do
+            curl -fsSk --resolve "station$n.localhost:443:127.0.0.1" "https://station$n.localhost/login" -o "login$n.html"
+            grep -q "action=\"https://station$n.localhost/login\"" "login$n.html"
+          done
+
+      - name: Visitors can't fake being the proxy
+        run: |
+          # From another container on the install's network, which isn't the
+          # trusted address, claiming the visitor used HTTPS. The claim must
+          # be ignored, so the sign-in form keeps an http:// link.
+          docker run --rm --network dutyboard-station1_default curlimages/curl:latest \
+            -fsS -H "Host: station1.localhost" -H "X-Forwarded-Proto: https" http://web/login -o - \
+            | grep -q 'action="http://station1.localhost/login"'
+
+      - name: Sign in on one install; the other keeps its own data
+        run: |
+          printf 'Proxy Check\nproxycheck\n\nProxyCheck2026\n' \
+            | (cd install1 && docker compose exec -T -e SHELL_INTERACTIVE=1 app php artisan dutyboard:create-admin)
+          site=https://station1.localhost
+          resolve="station1.localhost:443:127.0.0.1"
+          curl -fsSk --resolve "$resolve" -c jar.txt "$site/login" -o login.html
+          token=$(grep -o 'name="_token" value="[^"]*"' login.html | sed 's/.*value="//;s/"//')
+          result=$(curl -sk --resolve "$resolve" -b jar.txt -c jar.txt -o /dev/null -w '%{http_code} %{redirect_url}' \
+            --data-urlencode "_token=$token" -d username=proxycheck -d password=ProxyCheck2026 \
+            "$site/login")
+          echo "$result"
+          # Signed in, and sent on to an https:// address.
+          case "$result" in "302 https://station1.localhost/"*) ;; *) exit 1 ;; esac
+          curl -fsSk --resolve "$resolve" -b jar.txt "$site/admin/users" | grep -q "Proxy Check"
+          found=$(cd install2 && docker compose exec -T postgres \
+            psql -U dutyboard -d dutyboard -tAc "select count(*) from users where username = 'proxycheck'")
+          test "$found" = "0"
+
+      - name: Show logs if something failed
+        if: failure()
+        run: |
+          for n in 1 2; do (cd "install$n" && docker compose logs); done
+          docker logs proxy || true

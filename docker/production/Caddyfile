@@ -4,6 +4,19 @@
 # For a domain on the internet, Caddy uses Let's Encrypt. That needs the
 # domain's DNS pointing at this server, and ports 80 and 443 open to it.
 # For "localhost" it makes a certificate of its own (for testing only).
+#
+# Behind a reverse proxy that handles HTTPS, deploy/compose.behind-proxy.yaml
+# sets DUTYBOARD_DOMAIN to ":80" for this container only, so Caddy serves
+# plain HTTP on port 80 and never asks for a certificate.
+{
+	servers {
+		# Proxies allowed to say how a visitor really arrived (the
+		# X-Forwarded-* headers). Anyone else's are replaced, so they can't
+		# be faked. Only matters behind a reverse proxy; see
+		# "Running behind a reverse proxy" in docs/DEPLOYMENT.md.
+		trusted_proxies static {$DUTYBOARD_TRUSTED_PROXIES:127.0.0.1/32}
+	}
+}
 
 {$DUTYBOARD_DOMAIN:localhost} {
 	root * /var/www/html/public
