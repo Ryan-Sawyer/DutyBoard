@@ -18,7 +18,7 @@ The first slice sets the structure everything else follows.
 - [x] Crew completes and submits a truck check from a phone. A Fail needs a note (A5)
 - [x] Supervisor reviews deficiencies with a note (A6)
 - [x] Audit log, append-only (A12, for what's built so far)
-- [ ] Runs from the published image and compose file over HTTPS (A13). Ready; checked off once the first release is published
+- [x] Runs from the published image and compose file over HTTPS (A13). Published from v0.1.0
 - [x] CI: tests on PostgreSQL, Pint, `composer audit`, and a container start-up check on every pull request
 - [x] Docs: install guide, admin guide for this slice, architecture updated
 
