@@ -46,7 +46,7 @@ The first slice sets the structure everything else follows.
 ## Slice 5: Text messages
 
 - [ ] Mobile numbers, text consent, and STOP handling (A22, A23)
-- [ ] Twilio sender, plus the development log sender
+- [ ] Provider setting (`DUTYBOARD_TEXT_PROVIDER`), the Twilio sender, and the development log sender
 - [ ] Texts for each notification event, and password reset by texted code (A22, A23)
 - [ ] Calls for coverage (A21)
 - [ ] Install guide section on carrier (A2P 10DLC) registration
