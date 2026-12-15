@@ -48,7 +48,28 @@ If a reverse proxy such as Nginx Proxy Manager already handles HTTPS for your si
 
 ## Install
 
-Work through these on the server, in order.
+Work through these on the server, in order. If you've installed apps with Docker before, this is all of it in one place. The numbered steps below explain each part.
+
+```bash
+# Before you start: the web address points at this server, and ports 80 and 443 are open.
+VERSION=0.1.0
+DOMAIN=dutyboard.example.org
+sudo mkdir -p /opt/dutyboard && cd /opt/dutyboard
+sudo curl -fsSL -o compose.yaml "https://raw.githubusercontent.com/Ryan-Sawyer/DutyBoard/v$VERSION/deploy/compose.yaml"
+sudo curl -fsSL -o .env "https://raw.githubusercontent.com/Ryan-Sawyer/DutyBoard/v$VERSION/deploy/.env.example"
+sudo chmod 600 .env
+sudo sed -i \
+  -e "s|^DUTYBOARD_VERSION=.*|DUTYBOARD_VERSION=${VERSION:?Set VERSION first}|" \
+  -e "s|^DUTYBOARD_DOMAIN=.*|DUTYBOARD_DOMAIN=${DOMAIN:?Set DOMAIN first}|" \
+  -e "s|^APP_KEY=$|APP_KEY=base64:$(openssl rand -base64 32)|" \
+  -e "s|^DB_PASSWORD=$|DB_PASSWORD=$(openssl rand -hex 24)|" \
+  .env
+sudo docker compose up -d
+# Once https://your web address shows the sign-in page:
+sudo docker compose exec app php artisan dutyboard:create-admin
+```
+
+There's nothing to edit by hand and no key to copy and paste. HTTPS is set up by itself.
 
 ### 1. Point the web address at the server
 
@@ -74,12 +95,13 @@ Keep SSH (port 22) open too, or you'll lock yourself out. A cloud provider may h
 
 ### 3. Download the compose file and settings
 
-Make a folder for DutyBoard and download the two files for your version. Replace `0.1.0` with the version you picked.
+Make a folder for DutyBoard and download the two files for your version. Set `VERSION` to the version you picked and `DOMAIN` to the web address, without `https://`. The next step uses both.
 
 ```bash
+VERSION=0.1.0
+DOMAIN=dutyboard.example.org
 sudo mkdir -p /opt/dutyboard
 cd /opt/dutyboard
-VERSION=0.1.0
 sudo curl -fsSL -o compose.yaml "https://raw.githubusercontent.com/Ryan-Sawyer/DutyBoard/v$VERSION/deploy/compose.yaml"
 sudo curl -fsSL -o .env "https://raw.githubusercontent.com/Ryan-Sawyer/DutyBoard/v$VERSION/deploy/.env.example"
 sudo chmod 600 .env
@@ -89,19 +111,18 @@ sudo chmod 600 .env
 
 ### 4. Fill in the settings
 
-Open `.env` in an editor, for example `sudo nano .env`, and set:
-
-- `DUTYBOARD_VERSION`: the version you downloaded, such as `0.1.0`.
-- `DUTYBOARD_DOMAIN`: the web address, without `https://`.
-
-Then make the encryption key and the database password. These two commands write them straight into `.env`:
+This one command fills in all four settings in `.env`: the version and web address from step 3, a new encryption key, and a new database password.
 
 ```bash
-sudo sed -i "s|^APP_KEY=.*|APP_KEY=base64:$(openssl rand -base64 32)|" .env
-sudo sed -i "s|^DB_PASSWORD=.*|DB_PASSWORD=$(openssl rand -hex 24)|" .env
+sudo sed -i \
+  -e "s|^DUTYBOARD_VERSION=.*|DUTYBOARD_VERSION=${VERSION:?Set VERSION first}|" \
+  -e "s|^DUTYBOARD_DOMAIN=.*|DUTYBOARD_DOMAIN=${DOMAIN:?Set DOMAIN first}|" \
+  -e "s|^APP_KEY=$|APP_KEY=base64:$(openssl rand -base64 32)|" \
+  -e "s|^DB_PASSWORD=$|DB_PASSWORD=$(openssl rand -hex 24)|" \
+  .env
 ```
 
-Check that every line has a value:
+It always sets the version and web address from `VERSION` and `DOMAIN`, and stops if either is empty. It only makes a key and a password where `.env` has none, so running it again never replaces the ones you have. Check that every line has a value:
 
 ```bash
 sudo grep -E '^(DUTYBOARD_VERSION|DUTYBOARD_DOMAIN|APP_KEY|DB_PASSWORD)=' .env
@@ -216,7 +237,7 @@ The app applies database changes when it starts. Staff may see an error page for
 
 **The browser says the site can't be reached, or shows a certificate warning.** Check the web server's messages with `sudo docker compose logs web`. Most often the web address doesn't point at this server yet (step 1), or port 80 or 443 is blocked (step 2). Caddy keeps trying, so once you fix it, the certificate arrives within a few minutes.
 
-**`APP_KEY is empty`.** The app stopped because `.env` has no encryption key. Run the `APP_KEY` command in step 4, then `sudo docker compose up -d`.
+**`APP_KEY is empty`.** The app stopped because `.env` has no encryption key. Set `VERSION` and `DOMAIN` as in step 3, run the command in step 4, then run `sudo docker compose up -d`.
 
 **`Set DUTYBOARD_VERSION in .env`** (or `DUTYBOARD_DOMAIN`, or `DB_PASSWORD`). That setting is empty in `.env`. Fill it in (step 4) and start again.
 
