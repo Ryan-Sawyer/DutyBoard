@@ -1,6 +1,6 @@
 # 0009: Make backups in their own container
 
-**Status:** Proposed · 2026-12-15
+**Status:** Accepted · 2026-12-15
 
 ## Situation
 
