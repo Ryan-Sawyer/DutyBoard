@@ -2,7 +2,7 @@
 
 How to put DutyBoard into service for an agency: plan the server, install it, set it up for your staff, and keep it running and up to date. Written for an agency's IT person: you'll need to be comfortable typing commands on a Linux server, and nothing more. Each install serves one agency ([decision 0003](decisions/0003-one-install-per-agency.md)).
 
-DutyBoard runs as four containers from one compose file:
+DutyBoard runs as five containers from one compose file:
 
 | Container | What it does |
 |---|---|
@@ -10,6 +10,7 @@ DutyBoard runs as four containers from one compose file:
 | `app` | The DutyBoard app (PHP-FPM). Applies database changes each time it starts |
 | `worker` | Background jobs, such as sending texts |
 | `postgres` | The database. Never reachable from outside the server |
+| `backup` | Makes a backup of the database every day, and restores one when you ask |
 
 The server needs no copy of DutyBoard's code: it downloads ready-made images for the version you pick.
 
@@ -22,7 +23,7 @@ The server needs no copy of DutyBoard's code: it downloads ready-made images for
 ### What you need
 
 - **A Linux server** with a 64-bit Intel/AMD or ARM processor, 2 GB of memory and 20 GB of disk. Ubuntu 24.04 LTS or Debian 12 are good choices.
-- **Docker Engine with the Compose plugin.** Follow Docker's own steps for your system: [Install Docker Engine](https://docs.docker.com/engine/install/). Check it with `docker compose version`.
+- **Docker Engine with the Compose plugin**, Compose 2.23 or newer. Follow Docker's own steps for your system: [Install Docker Engine](https://docs.docker.com/engine/install/). Check it with `docker compose version`.
 - **A web address** for DutyBoard, such as `dutyboard.example.org`, and access to its DNS settings.
 - **Ports 80 and 443 open** from the internet to the server. Caddy needs both to get the HTTPS certificate from Let's Encrypt, and staff use 443.
 - **A DutyBoard version number**, such as `0.1.0`. The [releases page](https://github.com/Ryan-Sawyer/DutyBoard/releases) lists them. Use the newest one that isn't marked as a pre-release.
@@ -44,7 +45,7 @@ If a reverse proxy such as Nginx Proxy Manager already handles HTTPS for your si
 - **A server reachable only inside your network**, with no way in from the internet. The certificate needs Let's Encrypt to reach the server. If you need this, open an issue.
 - **Email.** DutyBoard doesn't send email, so there's no mail server to set up ([decision 0004](decisions/0004-sms-only-one-way.md)).
 - **Text messages.** They're on the [roadmap](ROADMAP.md) (Slice 5). This guide will cover setting them up when they arrive.
-- **Automated backups.** Also on the roadmap (A14). Until then, back up by hand as described in [Backups](#backups).
+- **Copying backups off the server.** DutyBoard makes daily backups on the server itself. Copying them somewhere else is up to you; see [Backups](#backups).
 
 ## Install
 
@@ -164,6 +165,7 @@ Run these from `/opt/dutyboard`.
 |---|---|
 | See whether everything is running | `sudo docker compose ps` |
 | See recent messages from the app | `sudo docker compose logs --tail 100 app` |
+| Make a backup now | `sudo docker compose exec backup backup-now` |
 | Restart everything | `sudo docker compose restart` |
 | Stop DutyBoard | `sudo docker compose down` (your data stays) |
 | Start it again | `sudo docker compose up -d` |
@@ -176,14 +178,33 @@ To change a setting in `.env`, such as `SESSION_LIFETIME` (minutes before an idl
 
 ## Backups
 
-Automated daily backups and a tested restore procedure are on the [roadmap](ROADMAP.md) (A14). Until then, make a copy of the database by hand, and before every upgrade:
+The `backup` container makes a backup of the database every day at 08:00 UTC (early morning in the US), and keeps the newest 14. They're files in the `backups` folder next to `compose.yaml`, such as `/opt/dutyboard/backups/dutyboard-2026-12-15-080000.dump`. Each one is read back before it's kept, so a damaged backup is never saved.
+
+To make one now, such as before an upgrade:
 
 ```bash
 cd /opt/dutyboard
-sudo docker compose exec -T postgres pg_dump -U dutyboard -Fc dutyboard | sudo tee "dutyboard-$(date +%F).dump" > /dev/null
+sudo docker compose exec backup backup-now
 ```
 
-Copy the `.dump` file somewhere off the server. Keep it with your copy of `.env`: the backup is only useful together with the `APP_KEY` from the same install.
+To change when it runs or how many it keeps, set `BACKUP_TIME` (a 24-hour time in UTC) or `BACKUP_KEEP` in `.env`, then run `sudo docker compose up -d`. To see the backups it has made, run `sudo docker compose logs backup`.
+
+**Copy backups off the server.** A backup on the same server won't help if the server is lost. Copy the `backups` folder somewhere else regularly, for example with `rsync` or your backup software, and keep it with your copy of `.env`: a backup is only useful together with the `APP_KEY` from the same install. The database holds everything DutyBoard stores; there are no other files to back up.
+
+### Restoring a backup
+
+This replaces everything in the database with the backup, so staff lose anything entered since it was made.
+
+```bash
+cd /opt/dutyboard
+sudo docker compose stop web app worker
+sudo docker compose exec backup restore dutyboard-2026-12-15-080000.dump
+sudo docker compose up -d
+```
+
+`restore` with no name lists the backups, newest first. It refuses to run while DutyBoard is still using the database.
+
+**On a new server**, for example after losing the old one: install DutyBoard as usual, but use your saved `.env` instead of making a new one, and pick the same version as before or a newer one. Before step 5, copy the backup into a `backups` folder next to `compose.yaml`. After step 5, restore it with the commands above, and skip creating an administrator: your accounts come back with the backup.
 
 ## Upgrading
 

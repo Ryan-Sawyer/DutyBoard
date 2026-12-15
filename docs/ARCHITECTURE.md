@@ -31,15 +31,15 @@ Why these choices: see [decisions 0001–0003](decisions/).
           ┌────▼────┐
           │  caddy  │  HTTPS, serves the app
           └────┬────┘
-          ┌────▼────┐        ┌──────────┐
-          │   app   │───────▶│ postgres │  data, never exposed outside
-          └─────────┘        └────▲─────┘
+          ┌────▼────┐        ┌──────────┐        ┌──────────┐
+          │   app   │───────▶│ postgres │◀───────│  backup  │  daily database backups
+          └─────────┘        └────▲─────┘        └──────────┘  into ./backups
           ┌─────────┐             │
-          │ worker  │─────────────┘  sends texts, runs scheduled jobs and backups
+          │ worker  │─────────────┘  sends texts, runs scheduled jobs
           └─────────┘
 ```
 
-`app` and `worker` run from the same image. Only Caddy is reachable from outside the server.
+`app` and `worker` run from the same image. `backup` runs the PostgreSQL image with a short script that lives in the compose file ([decision 0009](decisions/0009-backups-in-their-own-container.md)). Only Caddy is reachable from outside the server.
 
 One `Dockerfile` builds every image, each from its own target:
 
@@ -83,7 +83,7 @@ Rule of thumb: **controllers handle the screen, actions handle the rules.** If y
 | `app/Livewire/` | Screens that update as you type *(planned)* |
 | `app/Providers/FortifyServiceProvider.php` | How sign-in works: username lookup, the deactivated-account check, rate limits |
 | `app/Console/Commands/` | Commands such as `dutyboard:create-admin` for a new install |
-| `app/Jobs/` | Background work: texts, backups |
+| `app/Jobs/` | Background work, such as texts |
 | `app/Notifications/` | Text message wording, in one place |
 | `database/migrations/` | Table definitions, in order |
 | `database/seeders/` | Made-up sample data for development. Refuses to run in production |

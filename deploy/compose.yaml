@@ -98,8 +98,116 @@ services:
       timeout: 5s
       retries: 10
 
+  # Backups. Makes one every day at BACKUP_TIME (UTC) into the backups folder
+  # next to this file, and keeps the newest BACKUP_KEEP. Make one now with:
+  #   docker compose exec backup backup-now
+  # "Backups" in docs/DEPLOYMENT.md covers restoring.
+  backup:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    # Installs the script below as three commands. The sed turns any "$$"
+    # that a Compose version left in the script back into "$".
+    entrypoint:
+      - sh
+      - -c
+      - >-
+        sed 's/[$$][$$]/$$/g' /etc/dutyboard/backup.sh > /usr/local/bin/dutyboard-backup &&
+        chmod 755 /usr/local/bin/dutyboard-backup &&
+        ln -sf dutyboard-backup /usr/local/bin/backup-now &&
+        ln -sf dutyboard-backup /usr/local/bin/restore &&
+        exec dutyboard-backup
+    environment:
+      PGHOST: postgres
+      PGUSER: dutyboard
+      PGDATABASE: dutyboard
+      PGPASSWORD: ${DB_PASSWORD:?Set DB_PASSWORD in .env}
+      BACKUP_TIME: ${BACKUP_TIME:-08:00}
+      BACKUP_KEEP: ${BACKUP_KEEP:-14}
+    configs:
+      - source: backup-script
+        target: /etc/dutyboard/backup.sh
+    volumes:
+      - ./backups:/backups
+    depends_on:
+      postgres:
+        condition: service_healthy
+
 volumes:
   postgres-data:
   storage:
   caddy-data:
   caddy-config:
+
+# The backup script, kept here so an install needs no other file.
+configs:
+  backup-script:
+    content: |
+      #!/bin/sh
+      # DutyBoard backups. Runs in the backup container; see "Backups" in
+      # docs/DEPLOYMENT.md. Started as backup.sh it makes a backup every day at
+      # BACKUP_TIME (UTC). Installed as backup-now and restore, it does one job.
+      set -eu
+      umask 077
+      dir=/backups
+      keep=$${BACKUP_KEEP:-14}
+      time=$${BACKUP_TIME:-08:00}
+
+      backup_now() {
+          name="dutyboard-$$(date -u +%Y-%m-%d-%H%M%S).dump"
+          pg_dump --format=custom --file="$$dir/$$name.partial"
+          # Read the file back, so a damaged backup is never kept.
+          pg_restore --list "$$dir/$$name.partial" > /dev/null
+          mv "$$dir/$$name.partial" "$$dir/$$name"
+          echo "Backup saved: backups/$$name ($$(du -h "$$dir/$$name" | cut -f1))"
+          ls -1t "$$dir"/dutyboard-*.dump | tail -n +$$((keep + 1)) | while read -r old; do
+              rm -f "$$old"
+              echo "Removed old backup: backups/$$(basename "$$old")"
+          done
+      }
+
+      restore() {
+          if [ $$# -ne 1 ]; then
+              echo "Give the backup to restore, such as: restore dutyboard-2026-12-15-080000.dump"
+              echo "Backups in the backups folder, newest first:"
+              ls -1t "$$dir"/dutyboard-*.dump 2> /dev/null | xargs -r -n 1 basename
+              exit 1
+          fi
+          file="$$dir/$$(basename "$$1")"
+          if [ ! -f "$$file" ]; then
+              echo "No backup named $$(basename "$$1") in the backups folder."
+              exit 1
+          fi
+          pg_restore --list "$$file" > /dev/null
+          others=$$(psql -tAc "select count(*) from pg_stat_activity where datname = current_database() and backend_type = 'client backend' and pid <> pg_backend_pid()")
+          if [ "$$others" != "0" ]; then
+              echo "DutyBoard is still using the database. Stop it first with:"
+              echo "  sudo docker compose stop web app worker"
+              exit 1
+          fi
+          pg_restore --clean --if-exists --no-owner --single-transaction --dbname="$$PGDATABASE" "$$file"
+          echo "Restored $$(basename "$$file"). Start DutyBoard again with:"
+          echo "  sudo docker compose up -d"
+      }
+
+      schedule() {
+          case "$$time" in
+              [01][0-9]:[0-5][0-9] | 2[0-3]:[0-5][0-9]) ;;
+              *) echo "BACKUP_TIME must be a 24-hour time such as 08:00, not $$time."; exit 1 ;;
+          esac
+          echo "Daily backups at $$time UTC, keeping the newest $$keep."
+          last=""
+          while true; do
+              today=$$(date -u +%F)
+              if [ "$$(date -u +%H:%M)" = "$$time" ] && [ "$$last" != "$$today" ]; then
+                  backup-now || echo "The backup failed. The next try is tomorrow at $$time UTC."
+                  last=$$today
+              fi
+              sleep 20
+          done
+      }
+
+      case "$$(basename "$$0")" in
+          backup-now) backup_now ;;
+          restore) restore "$$@" ;;
+          *) schedule ;;
+      esac
