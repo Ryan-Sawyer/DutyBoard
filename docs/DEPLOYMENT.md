@@ -187,21 +187,28 @@ Copy the `.dump` file somewhere off the server. Keep it with your copy of `.env`
 
 ## Upgrading
 
-1. Read the release notes for every version between yours and the new one, on the [releases page](https://github.com/Ryan-Sawyer/DutyBoard/releases). They say if anything needs doing by hand.
-2. Back up the database (above).
-3. Download the new version's compose file, since it may have changed. Keep your `.env`.
+Most upgrades are three steps:
+
+1. Back up the database (above).
+2. Set `DUTYBOARD_VERSION` in `.env` to the new version.
+3. Download the new images and start them:
    ```bash
    cd /opt/dutyboard
-   VERSION=0.2.0
-   sudo curl -fsSL -o compose.yaml "https://raw.githubusercontent.com/Ryan-Sawyer/DutyBoard/v$VERSION/deploy/compose.yaml"
-   ```
-   Behind a reverse proxy, download the new `compose.behind-proxy.yaml` the same way.
-4. Set `DUTYBOARD_VERSION` in `.env` to the new version, and compare `.env` with the new version's [.env.example](../deploy/.env.example) for any new settings.
-5. Download the new images and start them:
-   ```bash
    sudo docker compose pull
    sudo docker compose up -d
    ```
+
+Before you start, read the release notes for every version between yours and the new one, on the [releases page](https://github.com/Ryan-Sawyer/DutyBoard/releases). A release that changes the compose files or adds a setting says so there, with what to do. For such a release, download the new compose file before step 3, and keep your `.env`:
+
+```bash
+cd /opt/dutyboard
+VERSION=0.2.0
+sudo curl -fsSL -o compose.yaml "https://raw.githubusercontent.com/Ryan-Sawyer/DutyBoard/v$VERSION/deploy/compose.yaml"
+```
+
+Behind a reverse proxy, download `compose.behind-proxy.yaml` the same way when the notes say it changed.
+
+You can set `DUTYBOARD_VERSION=latest` to always run the newest release. Pinning a version number is safer: with `latest`, a `pull` can skip several versions at once without your reading their notes, and going back is harder.
 
 The app applies database changes when it starts. Staff may see an error page for a minute while it does.
 
