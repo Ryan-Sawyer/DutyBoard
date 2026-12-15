@@ -114,17 +114,33 @@ jobs:
           docker build --target web -t dutyboard-web:ci .
 
       # Follows docs/DEPLOYMENT.md, with localhost as the domain, so Caddy
-      # uses a certificate of its own instead of Let's Encrypt.
+      # uses a certificate of its own instead of Let's Encrypt. Step 4's
+      # command is copied from the guide, and run twice to show that running
+      # it again keeps the key and password.
       - name: Prepare the install folder
         run: |
           mkdir install
           cp deploy/compose.yaml deploy/.env.example install/
           cd install
           cp .env.example .env
-          sed -i "s|^DUTYBOARD_VERSION=.*|DUTYBOARD_VERSION=ci|" .env
-          sed -i "s|^DUTYBOARD_DOMAIN=.*|DUTYBOARD_DOMAIN=localhost|" .env
-          sed -i "s|^APP_KEY=.*|APP_KEY=base64:$(openssl rand -base64 32)|" .env
-          sed -i "s|^DB_PASSWORD=.*|DB_PASSWORD=$(openssl rand -hex 24)|" .env
+          VERSION=ci
+          DOMAIN=localhost
+          fill_settings() {
+            sed -i \
+              -e "s|^DUTYBOARD_VERSION=.*|DUTYBOARD_VERSION=${VERSION:?Set VERSION first}|" \
+              -e "s|^DUTYBOARD_DOMAIN=.*|DUTYBOARD_DOMAIN=${DOMAIN:?Set DOMAIN first}|" \
+              -e "s|^APP_KEY=$|APP_KEY=base64:$(openssl rand -base64 32)|" \
+              -e "s|^DB_PASSWORD=$|DB_PASSWORD=$(openssl rand -hex 24)|" \
+              .env
+          }
+          fill_settings
+          first=$(grep -E '^(DUTYBOARD_VERSION|DUTYBOARD_DOMAIN|APP_KEY|DB_PASSWORD)=' .env)
+          fill_settings
+          [ "$first" = "$(grep -E '^(DUTYBOARD_VERSION|DUTYBOARD_DOMAIN|APP_KEY|DB_PASSWORD)=' .env)" ]
+          grep -qE '^DUTYBOARD_VERSION=ci$' .env
+          grep -qE '^DUTYBOARD_DOMAIN=localhost$' .env
+          grep -qE '^APP_KEY=base64:.{44}$' .env
+          grep -qE '^DB_PASSWORD=[0-9a-f]{48}$' .env
           echo "DUTYBOARD_IMAGE=dutyboard" >> .env
           echo "DUTYBOARD_WEB_IMAGE=dutyboard-web" >> .env
 
