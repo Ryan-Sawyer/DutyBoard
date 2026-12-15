@@ -188,6 +188,54 @@ jobs:
             echo "The sample data seeder ran in production"; exit 1
           fi
 
+      # Follows "Backups" in docs/DEPLOYMENT.md.
+      - name: Back up, wipe the install, and restore the backup
+        working-directory: install
+        run: |
+          wait_for_app() {
+            for i in $(seq 1 60); do
+              if curl -fsSk https://localhost/login > /dev/null; then return 0; fi
+              sleep 5
+            done
+            docker compose logs; return 1
+          }
+          users() { docker compose exec -T postgres psql -U dutyboard -tAc "select count(*) from users"; }
+
+          # Keep two backups, so three backups show that the oldest goes.
+          echo "BACKUP_KEEP=2" >> .env
+          docker compose up -d --pull never backup
+          sleep 2
+          for i in 1 2 3; do docker compose exec -T backup backup-now; sleep 1; done
+          ls -l backups
+          test "$(ls backups | grep -c '^dutyboard-.*\.dump$')" = "2"
+          newest=$(ls -t backups | head -n 1)
+
+          # A restore while DutyBoard is using the database is refused.
+          if docker compose exec -T backup restore "$newest"; then
+            echo "The restore ran while the app was using the database"; exit 1
+          fi
+
+          # Wipe everything but the backups folder. The administrator is gone.
+          docker compose down -v
+          docker compose up -d --pull never
+          wait_for_app
+          test "$(users)" = "0"
+
+          # Restore, and the administrator can sign in again.
+          docker compose stop web app worker
+          docker compose exec -T backup restore "$newest"
+          docker compose up -d --pull never
+          wait_for_app
+          test "$(users)" = "1"
+          rm -f jar.txt
+          curl -fsSk -c jar.txt https://localhost/login -o login.html
+          token=$(grep -o 'name="_token" value="[^"]*"' login.html | sed 's/.*value="//;s/"//')
+          status=$(curl -sk -b jar.txt -c jar.txt -o /dev/null -w '%{http_code}' \
+            --data-urlencode "_token=$token" -d username=installcheck -d password=InstallCheck2026 \
+            https://localhost/login)
+          test "$status" = "302"
+          curl -fsSk -b jar.txt https://localhost/admin/users | grep -q "Install Check"
+
       - name: Show logs if something failed
         if: failure()
         working-directory: install

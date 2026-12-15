@@ -27,7 +27,7 @@ The first slice sets the structure everything else follows.
 - [ ] Mileage entry with calculated miles and odometer warnings (A7)
 - [ ] Supervisor corrections that keep the original value and reason (A8)
 - [ ] Mileage and truck check reports with CSV export (A11)
-- [ ] Automated daily backups and a tested restore procedure (A14)
+- [x] Automated daily backups and a tested restore procedure (A14)
 
 ## Slice 3: Scheduling
 
