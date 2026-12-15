@@ -115,7 +115,14 @@ Rule of thumb: **controllers handle the screen, actions handle the rules.** If y
 
 ## Text messages
 
-All texting goes through one interface, `App\Contracts\TextMessageSender`. The first implementation uses Twilio. In development, a log implementation writes messages to `storage/logs/texts.log` instead of sending them. Adding another provider means writing one class. See [decision 0004](decisions/0004-sms-only-one-way.md).
+All texting goes through one interface, `App\Contracts\TextMessageSender`, so the texting provider can be changed later without touching the rest of the app.
+
+- **One class per provider.** It sends a text, and it reads the provider's delivery reports and opt-out (STOP) reports. Nothing outside that class knows which provider is in use.
+- **The provider is a setting.** An install picks its provider with `DUTYBOARD_TEXT_PROVIDER` in `.env`, such as `twilio`, plus that provider's own keys. Switching providers means changing settings, not code.
+- **Records don't depend on the provider.** Phone numbers are stored in international format (+1…), and each row in `text_messages` records which provider sent it.
+- **Providers:** Twilio is the first. In development, the `log` provider writes messages to `storage/logs/texts.log` instead of sending them. Adding a provider means writing one class and adding its name to the setting.
+
+See [decision 0004](decisions/0004-sms-only-one-way.md).
 
 ## Data boundaries
 
