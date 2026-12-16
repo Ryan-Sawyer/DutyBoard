@@ -28,6 +28,9 @@
         @else
             <a href="{{ route('mileage.create') }}" @if(request()->routeIs('mileage.*')) aria-current="page" @endif>Run mileage</a>
         @endcan
+        @can('report', App\Models\MileageEntry::class)
+            <a href="{{ route('reports.mileage') }}" @if(request()->routeIs('reports.*')) aria-current="page" @endif>Reports</a>
+        @endcan
         @can('viewAny', App\Models\User::class)
             <a href="{{ route('admin.users.index') }}" @if(request()->routeIs('admin.users.*')) aria-current="page" @endif>People</a>
         @endcan

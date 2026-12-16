@@ -6,6 +6,7 @@ use App\Http\Controllers\Admin\UnitController;
 use App\Http\Controllers\Admin\UserController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\MileageController;
+use App\Http\Controllers\ReportController;
 use App\Http\Controllers\TruckCheckController;
 use Illuminate\Support\Facades\Route;
 
@@ -42,6 +43,11 @@ Route::middleware('auth')->group(function () {
     Route::post('mileage/{mileageEntry}/correct', [MileageController::class, 'correct'])->name('mileage.correct.store');
     Route::get('mileage/{mileageEntry}/remove', [MileageController::class, 'editRemoval'])->name('mileage.remove');
     Route::post('mileage/{mileageEntry}/remove', [MileageController::class, 'remove'])->name('mileage.remove.store');
+
+    // Reports, for supervisors and administrators (A11). Each one is a page
+    // with filters, and CSV downloads of the same numbers.
+    Route::get('reports/mileage', [ReportController::class, 'mileage'])->name('reports.mileage');
+    Route::get('reports/mileage/csv', [ReportController::class, 'mileageCsv'])->name('reports.mileage.csv');
 
     // Admin → People, Units, and Checklist. The controllers check that the person is an administrator.
     Route::prefix('admin')->name('admin.')->group(function () {

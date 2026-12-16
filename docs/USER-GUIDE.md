@@ -105,3 +105,25 @@ When the same run was entered twice, an administrator can remove one of the two.
 
 A removal can't be undone or corrected. If a run was removed by mistake, enter it again.
 
+## Mileage report (supervisors)
+
+**Reports** in the top bar opens the mileage report: miles by unit for a date range, with totals. Supervisors and administrators can see it; crew can't.
+
+1. Pick the **From** and **To** dates. With no dates, the report covers this month so far.
+2. Leave **Unit** on **All units**, or pick one. Out-of-service units are in the list, so their history can be reported on.
+3. Choose **Show**.
+
+Each unit gets a line with its number of **runs**, its **miles**, how many of those runs a supervisor **corrected**, and how many have a **warning**. The **Total** line adds them up. Units in service show even with no runs, as 0. A unit out of service shows when it had runs in the range. Select a unit's name to open its entries in **Run mileage** for the same dates.
+
+**What counts:**
+
+- **Corrected entries count with their corrected values.** The report never uses a value a supervisor has replaced.
+- **Removed duplicates don't count** at all.
+- **A run with an end reading below its start counts as negative miles** until a supervisor corrects it. The report lists those runs at the top, so the totals are never quietly wrong. Open each one and correct it, and the totals fix themselves.
+
+**Download it as CSV** to open in Excel, Google Sheets, or another spreadsheet:
+
+- **Download by unit (CSV)** is the same table as the page, with the Total line, plus a column for runs with an end below the start.
+- **Download every run (CSV)** lists each run that counts, oldest first: date, unit, run number, start and end odometer, miles, crew, who entered it, whether it was corrected, and its warnings. Use it to check the totals or for your own records.
+
+Both downloads cover the dates and unit shown on the page, and the file name says which. The run list holds staff names, so keep the files where only the people who need them can open them.
