@@ -2,8 +2,11 @@
 
 namespace App\Http\Controllers;
 
+use App\Actions\Mileage\CorrectRunMileage;
 use App\Actions\Mileage\EnterRunMileage;
+use App\Http\Requests\MileageCorrectionRequest;
 use App\Http\Requests\MileageEntryRequest;
+use App\Models\MileageCorrection;
 use App\Models\MileageEntry;
 use App\Models\Unit;
 use App\Models\User;
@@ -14,12 +17,14 @@ use Illuminate\View\View;
 
 /**
  * Run mileage: crews enter start and end odometer readings for each run
- * (A7), and supervisors look back through them by unit and date.
+ * (A7), and supervisors look back through them by unit and date and correct
+ * them with a reason (A8).
  *
  * Who can do what is in App\Policies\MileageEntryPolicy. The rules live in
  * App\Actions\Mileage; this class connects them to the screens.
  *
- * There's no edit or delete. Supervisor corrections (A8) come next.
+ * There's no edit or delete. A correction is the only way to change an
+ * entry, and it keeps the values before and after (decision 0011).
  */
 class MileageController extends Controller
 {
@@ -27,6 +32,7 @@ class MileageController extends Controller
     private const SHOWING = [
         'all' => 'All entries',
         'warnings' => 'With warnings',
+        'corrected' => 'Corrected',
     ];
 
     public function index(Request $request): View
@@ -42,7 +48,9 @@ class MileageController extends Controller
         $showing = $filters['show'] ?? 'all';
 
         $entries = MileageEntry::with(['unit', 'user'])
+            ->withCount('corrections')
             ->when($showing === 'warnings', fn ($query) => $query->withWarnings())
+            ->when($showing === 'corrected', fn ($query) => $query->corrected())
             ->when($filters['unit'] ?? null, fn ($query, $unit) => $query->where('unit_id', $unit))
             ->when($filters['from'] ?? null, fn ($query, $from) => $query->whereDate('run_date', '>=', $from))
             ->when($filters['to'] ?? null, fn ($query, $to) => $query->whereDate('run_date', '<=', $to))
@@ -99,8 +107,68 @@ class MileageController extends Controller
     {
         Gate::authorize('view', $mileageEntry);
 
-        $mileageEntry->load(['unit', 'user', 'crew']);
+        $mileageEntry->load(['unit', 'user', 'crew', 'corrections.user']);
 
-        return view('mileage.show', ['entry' => $mileageEntry]);
+        // Corrections store units and crew by id. Look up their names,
+        // including units and people that have since been changed.
+        $unitIds = [];
+        $userIds = [];
+        foreach ($mileageEntry->corrections as $correction) {
+            foreach (['from', 'to'] as $side) {
+                if (isset($correction->field_changes['unit_id'])) {
+                    $unitIds[] = $correction->field_changes['unit_id'][$side];
+                }
+                if (isset($correction->field_changes['crew'])) {
+                    array_push($userIds, ...$correction->field_changes['crew'][$side]);
+                }
+            }
+        }
+
+        return view('mileage.show', [
+            'entry' => $mileageEntry,
+            'unitNames' => Unit::whereKey(array_unique($unitIds))->pluck('name', 'id'),
+            'personNames' => User::whereKey(array_unique($userIds))->pluck('name', 'id'),
+            'fieldLabels' => MileageCorrection::FIELDS,
+        ]);
+    }
+
+    /** The correction form, filled in with the entry's current values (A8). */
+    public function editCorrection(MileageEntry $mileageEntry): View
+    {
+        Gate::authorize('correct', $mileageEntry);
+
+        $mileageEntry->load(['unit', 'crew'])->loadCount('corrections');
+        $crewIds = $mileageEntry->crew->pluck('id')->all();
+
+        return view('mileage.correct', [
+            'entry' => $mileageEntry,
+            // Every unit, so a past run can be moved to one that's out of service now.
+            'units' => Unit::orderBy('name')->get(),
+            // Active people, plus anyone on the crew whose account has since been deactivated.
+            'people' => User::where(fn ($query) => $query->whereNull('deactivated_at')->orWhereIn('id', $crewIds))
+                ->orderBy('name')->get(),
+            'crewIds' => $crewIds,
+            'maxOdometer' => MileageEntryRequest::MAX_ODOMETER,
+        ]);
+    }
+
+    public function correct(MileageCorrectionRequest $request, MileageEntry $mileageEntry, CorrectRunMileage $correctRunMileage): RedirectResponse
+    {
+        $entry = $correctRunMileage->handle(
+            $request->user(),
+            $mileageEntry,
+            $request->safe()->only(['unit_id', 'run_date', 'run_number', 'start_odometer', 'end_odometer']),
+            array_map('intval', $request->validated('crew')),
+            $request->validated('reason'),
+            (int) $request->validated('seen_corrections'),
+            $request->boolean('confirm_readings'),
+        );
+
+        $miles = $entry->miles();
+
+        return redirect()->route('mileage.show', $entry)->with(
+            'status',
+            "Correction saved. {$entry->unit->name}, run {$entry->run_number}: ".number_format($miles).($miles === 1 ? ' mile.' : ' miles.')
+        );
     }
 }

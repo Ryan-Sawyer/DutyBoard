@@ -40,7 +40,7 @@ class EnterRunMileage
         $end = (int) $readings['end_odometer'];
         $previousEnd = MileageEntry::latestForUnit($unit, $readings['run_date'])->value('end_odometer');
 
-        $warnings = $this->warnings($start, $end, $previousEnd);
+        $warnings = MileageWarning::check($start, $end, $previousEnd);
 
         if ($warnings !== [] && ! $confirmed) {
             throw ValidationException::withMessages([
@@ -72,22 +72,5 @@ class EnterRunMileage
 
             return $entry;
         });
-    }
-
-    /** @return list<MileageWarning> */
-    private function warnings(int $start, int $end, ?int $previousEnd): array
-    {
-        $warnings = [];
-
-        if ($end < $start) {
-            $warnings[] = MileageWarning::EndBelowStart;
-        }
-
-        // A unit's first entry has nothing to compare with.
-        if ($previousEnd !== null && $start !== $previousEnd) {
-            $warnings[] = MileageWarning::StartMismatch;
-        }
-
-        return $warnings;
     }
 }

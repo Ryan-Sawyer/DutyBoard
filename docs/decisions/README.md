@@ -14,6 +14,7 @@ Short notes on choices that shaped DutyBoard, and why they were made. They save 
 | [0008](0008-optional-reverse-proxy-mode.md) | Optionally run behind a reverse proxy | Proposed |
 | [0009](0009-backups-in-their-own-container.md) | Make backups in their own container | Accepted |
 | [0010](0010-mileage-warnings-ask-to-confirm.md) | Odometer warnings ask the crew to confirm, and don't block the entry | Accepted |
+| [0011](0011-mileage-corrections-keep-every-change.md) | Mileage corrections change the entry and keep every change | Proposed |
 
 ## Adding one
 

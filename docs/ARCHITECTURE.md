@@ -77,7 +77,7 @@ Rule of thumb: **controllers handle the screen, actions handle the rules.** If y
 |---|---|
 | `app/Enums/` | Fixed lists with rules attached: `Role`, `Certification` (which certification can fill which seat), and `MileageWarning` |
 | `app/Models/` | One class per table: `User`, `Station`, `Unit`, `AuditLog`, `ChecklistTemplate`, `ChecklistTemplateVersion`, `TruckCheck`, `TruckCheckAnswer`, `MileageEntry`, and later `Assignment`, … |
-| `app/Actions/` | Business rules, one class per thing a person can do: `CreateUser`, `DeactivateUser`, `SaveChecklist`, `SubmitTruckCheck`, `ReviewTruckCheck`, `EnterRunMileage`, and later `ApproveShiftRequest`, … |
+| `app/Actions/` | Business rules, one class per thing a person can do: `CreateUser`, `DeactivateUser`, `SaveChecklist`, `SubmitTruckCheck`, `ReviewTruckCheck`, `EnterRunMileage`, `CorrectRunMileage`, and later `ApproveShiftRequest`, … |
 | `app/Policies/` | Who's allowed to do what, by role and shift |
 | `app/Http/Controllers/` | Screens that are plain forms, such as People, Units, and truck checks |
 | `app/Livewire/` | Screens that update as you type *(planned)* |
@@ -100,7 +100,7 @@ Rule of thumb: **controllers handle the screen, actions handle the rules.** If y
 | People | `users`: name, username, role, certification level, mobile number, deactivated date, two-step sign-in. *Built.* |
 | Places and things | `stations`, `units`. *Built.* |
 | Truck checks | `checklist_templates`, `checklist_template_versions`, `truck_checks`, `truck_check_answers` |
-| Mileage | `mileage_entries` and `mileage_entry_crew` *(built)*, `mileage_corrections` |
+| Mileage | `mileage_entries`, `mileage_entry_crew`, and `mileage_corrections`. *Built.* |
 | Scheduling | `shifts` (A, B, C, with a supervisor), `shift_templates`, `rotation_patterns`, `schedule_months` (draft or published), `assignments` |
 | Requests | `coverage_requests`, `shift_requests` (pickups and offers to cover, with approval) |
 | Notifications | `calls_for_coverage`, `text_messages` (every text sent and its delivery status) |
