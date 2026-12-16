@@ -30,15 +30,18 @@ Route::middleware('auth')->group(function () {
     Route::post('truck-checks/{truckCheck}/review', [TruckCheckController::class, 'review'])->name('truck-checks.review');
 
     // Run mileage. Everyone enters it; supervisors see the list and correct
-    // entries with a reason. There are no edit or delete routes: a saved
-    // entry changes only by a correction, which keeps the values before and
-    // after. The controller checks who can do what.
+    // entries with a reason; administrators remove a run logged twice. There
+    // are no edit or delete routes: a saved entry changes only by a
+    // correction, which keeps the values before and after, and a removed
+    // duplicate keeps its row. The controller checks who can do what.
     Route::get('mileage', [MileageController::class, 'index'])->name('mileage.index');
     Route::get('mileage/create', [MileageController::class, 'create'])->name('mileage.create');
     Route::post('mileage', [MileageController::class, 'store'])->name('mileage.store');
     Route::get('mileage/{mileageEntry}', [MileageController::class, 'show'])->name('mileage.show');
     Route::get('mileage/{mileageEntry}/correct', [MileageController::class, 'editCorrection'])->name('mileage.correct');
     Route::post('mileage/{mileageEntry}/correct', [MileageController::class, 'correct'])->name('mileage.correct.store');
+    Route::get('mileage/{mileageEntry}/remove', [MileageController::class, 'editRemoval'])->name('mileage.remove');
+    Route::post('mileage/{mileageEntry}/remove', [MileageController::class, 'remove'])->name('mileage.remove.store');
 
     // Admin → People, Units, and Checklist. The controllers check that the person is an administrator.
     Route::prefix('admin')->name('admin.')->group(function () {

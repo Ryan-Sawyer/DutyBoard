@@ -46,4 +46,4 @@ Keep patient information out of item names. DutyBoard never stores it.
 
 ## The audit trail
 
-Every change on these screens is recorded with who made it and when: adding, changing, deactivating, and reactivating people, turning off someone's two-step sign-in, adding, changing, and taking units out of service or back, and saving the checklist (with the items added and removed). Submitting a truck check, reviewing one, and entering run mileage are recorded too. Passwords are never recorded.
+Every change on these screens is recorded with who made it and when: adding, changing, deactivating, and reactivating people, turning off someone's two-step sign-in, adding, changing, and taking units out of service or back, and saving the checklist (with the items added and removed). Submitting a truck check, reviewing one, entering and correcting run mileage, and removing a duplicate run are recorded too. Passwords are never recorded.

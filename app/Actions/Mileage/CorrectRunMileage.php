@@ -6,7 +6,6 @@ use App\Enums\MileageWarning;
 use App\Models\AuditLog;
 use App\Models\MileageCorrection;
 use App\Models\MileageEntry;
-use App\Models\Unit;
 use App\Models\User;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
@@ -26,6 +25,8 @@ use Illuminate\Validation\ValidationException;
  */
 class CorrectRunMileage
 {
+    public function __construct(private RecheckRunMileage $recheck) {}
+
     /**
      * @param  array{unit_id: int|string, run_date: string, run_number: string, start_odometer: int|string, end_odometer: int|string}  $values
      * @param  list<int>  $crewIds
@@ -45,6 +46,14 @@ class CorrectRunMileage
             // Two supervisors might open the same entry. The first correction
             // stands, so the second can't overwrite it without seeing it.
             $entry = MileageEntry::whereKey($entry->id)->lockForUpdate()->firstOrFail();
+
+            // A removed duplicate has no run to correct (decision 0012).
+            if ($entry->isRemoved()) {
+                throw ValidationException::withMessages([
+                    'correction' => 'This run was removed as a duplicate, so it can\'t be corrected.',
+                ]);
+            }
+
             $corrections = $entry->corrections()->with('user')->get();
 
             if ($corrections->count() !== $seenCorrections) {
@@ -127,42 +136,11 @@ class CorrectRunMileage
             ]);
 
             foreach ($followers as $follower) {
-                $this->recheck($follower, $entry);
+                $this->recheck->handle($follower, ['after_correcting' => "Run {$entry->run_number}"]);
             }
 
             return $entry;
         });
-    }
-
-    /**
-     * Check another entry's readings against the entry before it, after a
-     * correction moved or changed what comes before it. This only updates
-     * its stored warnings and last end reading. Its own readings stay as
-     * they were.
-     */
-    private function recheck(MileageEntry $entry, MileageEntry $corrected): void
-    {
-        $previousEnd = MileageEntry::beforeInUnit($entry->unit_id, $entry->run_date->toDateString(), $entry->id)->value('end_odometer');
-        $warnings = $this->stored(MileageWarning::check($entry->start_odometer, $entry->end_odometer, $previousEnd));
-
-        if ($entry->previous_end_odometer === $previousEnd && $entry->warnings === $warnings) {
-            return;
-        }
-
-        $before = $entry->warnings;
-
-        MileageEntry::whileCorrecting(fn () => $entry->forceFill([
-            'previous_end_odometer' => $previousEnd,
-            'warnings' => $warnings,
-        ])->save());
-
-        AuditLog::record('Rechecked run mileage warnings', $entry, [
-            'unit' => Unit::find($entry->unit_id)?->name,
-            'run_number' => $entry->run_number,
-            'warnings_before' => $before ?? [],
-            'warnings_after' => $warnings ?? [],
-            'after_correcting' => "Run {$corrected->run_number}",
-        ]);
     }
 
     /**

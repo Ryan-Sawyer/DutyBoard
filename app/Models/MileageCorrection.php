@@ -15,8 +15,11 @@ use LogicException;
  * never changed or deleted, so an entry's first correction always shows what
  * the crew originally entered. Make them with
  * App\Actions\Mileage\CorrectRunMileage. See decision 0011.
+ *
+ * Removing a duplicate run (decision 0012) also adds one, marked
+ * removes_duplicate, holding the values the removal cleared.
  */
-#[Fillable(['mileage_entry_id', 'user_id', 'reason', 'field_changes'])]
+#[Fillable(['mileage_entry_id', 'user_id', 'reason', 'field_changes', 'removes_duplicate'])]
 class MileageCorrection extends Model
 {
     // Rows never change, so there's created_at but no updated_at.
@@ -35,7 +38,10 @@ class MileageCorrection extends Model
 
     protected function casts(): array
     {
-        return ['field_changes' => 'array'];
+        return [
+            'field_changes' => 'array',
+            'removes_duplicate' => 'boolean',
+        ];
     }
 
     protected static function booted(): void
