@@ -23,6 +23,11 @@
         @else
             <a href="{{ route('truck-checks.create') }}" @if(request()->routeIs('truck-checks.*')) aria-current="page" @endif>Truck check</a>
         @endcan
+        @can('viewAny', App\Models\MileageEntry::class)
+            <a href="{{ route('mileage.index') }}" @if(request()->routeIs('mileage.*')) aria-current="page" @endif>Run mileage</a>
+        @else
+            <a href="{{ route('mileage.create') }}" @if(request()->routeIs('mileage.*')) aria-current="page" @endif>Run mileage</a>
+        @endcan
         @can('viewAny', App\Models\User::class)
             <a href="{{ route('admin.users.index') }}" @if(request()->routeIs('admin.users.*')) aria-current="page" @endif>People</a>
         @endcan

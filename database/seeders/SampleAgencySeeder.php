@@ -3,6 +3,7 @@
 namespace Database\Seeders;
 
 use App\Actions\Checklists\SaveChecklist;
+use App\Actions\Mileage\EnterRunMileage;
 use App\Actions\TruckChecks\SubmitTruckCheck;
 use App\Enums\Certification;
 use App\Enums\ChecklistItemType;
@@ -16,7 +17,8 @@ use Illuminate\Database\Seeder;
 /**
  * A small, made-up agency for development: one station, three units,
  * a dozen staff across A, B, and C shifts, a truck check checklist,
- * and two submitted checks (one with a deficiency waiting for review).
+ * two submitted checks (one with a deficiency waiting for review), and a
+ * few run mileage entries (one saved with a warning).
  *
  * Every sample account's password is "dutyboard".
  * None of these people or numbers are real.
@@ -68,6 +70,7 @@ class SampleAgencySeeder extends Seeder
         }
 
         $this->seedTruckChecks($medic1, $medic2);
+        $this->seedMileage($medic1, $medic2);
     }
 
     /** A sample checklist, one clean check, and one check with a deficiency. */
@@ -110,5 +113,32 @@ class SampleAgencySeeder extends Seeder
             3 => ['value' => '61877'],
             4 => ['value' => '2000'],
         ]));
+    }
+
+    /** A few runs on each unit, picking up from the odometer readings on the checks. One is saved with a warning. */
+    private function seedMileage(Unit $medic1, Unit $medic2): void
+    {
+        $enter = app(EnterRunMileage::class);
+        $person = fn (string $username) => User::where('username', $username)->firstOrFail();
+        $yesterday = now()->subDay()->toDateString();
+        $today = now()->toDateString();
+
+        $enter->handle($person('jalvarez'), $medic1, [
+            'run_date' => $yesterday, 'run_number' => '1041', 'start_odometer' => 48210, 'end_odometer' => 48236,
+        ], [$person('jalvarez')->id, $person('cbrooks')->id]);
+
+        $enter->handle($person('cbrooks'), $medic1, [
+            'run_date' => $today, 'run_number' => '1044', 'start_odometer' => 48236, 'end_odometer' => 48251,
+        ], [$person('jalvarez')->id, $person('cbrooks')->id]);
+
+        $enter->handle($person('afoster'), $medic2, [
+            'run_date' => $yesterday, 'run_number' => '1042', 'start_odometer' => 61877, 'end_odometer' => 61930,
+        ], [$person('afoster')->id, $person('sgarza')->id]);
+
+        // The start doesn't match the last end. The crew member confirmed it,
+        // so it's saved with a warning for a supervisor to look at.
+        $enter->handle($person('sgarza'), $medic2, [
+            'run_date' => $today, 'run_number' => '1045', 'start_odometer' => 61935, 'end_odometer' => 61960,
+        ], [$person('afoster')->id, $person('sgarza')->id], confirmed: true);
     }
 }

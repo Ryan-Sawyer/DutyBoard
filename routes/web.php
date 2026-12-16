@@ -5,6 +5,7 @@ use App\Http\Controllers\Admin\ChecklistController;
 use App\Http\Controllers\Admin\UnitController;
 use App\Http\Controllers\Admin\UserController;
 use App\Http\Controllers\DashboardController;
+use App\Http\Controllers\MileageController;
 use App\Http\Controllers\TruckCheckController;
 use Illuminate\Support\Facades\Route;
 
@@ -27,6 +28,14 @@ Route::middleware('auth')->group(function () {
     Route::post('truck-checks', [TruckCheckController::class, 'store'])->name('truck-checks.store');
     Route::get('truck-checks/{truckCheck}', [TruckCheckController::class, 'show'])->name('truck-checks.show');
     Route::post('truck-checks/{truckCheck}/review', [TruckCheckController::class, 'review'])->name('truck-checks.review');
+
+    // Run mileage. Everyone enters it; supervisors see the list. There are
+    // no edit or delete routes: a saved entry is locked, and corrections
+    // come with their own screen. The controller checks who can do what.
+    Route::get('mileage', [MileageController::class, 'index'])->name('mileage.index');
+    Route::get('mileage/create', [MileageController::class, 'create'])->name('mileage.create');
+    Route::post('mileage', [MileageController::class, 'store'])->name('mileage.store');
+    Route::get('mileage/{mileageEntry}', [MileageController::class, 'show'])->name('mileage.show');
 
     // Admin → People, Units, and Checklist. The controllers check that the person is an administrator.
     Route::prefix('admin')->name('admin.')->group(function () {
