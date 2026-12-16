@@ -1,6 +1,6 @@
 # 0010: Odometer warnings ask the crew to confirm, and don't block the entry
 
-**Status:** Proposed · 2026-12-15
+**Status:** Accepted · 2026-12-16
 
 ## Situation
 
