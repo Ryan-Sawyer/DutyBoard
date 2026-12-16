@@ -10,7 +10,8 @@ use App\Models\User;
  * Who can do what with run mileage.
  *
  * Everyone enters mileage (A7). Supervisors and administrators see every
- * entry. Crew see the entries they made or were on the crew for.
+ * entry and correct entries (A8). Crew see the entries they made or were on
+ * the crew for.
  */
 class MileageEntryPolicy
 {
@@ -30,5 +31,11 @@ class MileageEntryPolicy
     public function create(User $user): bool
     {
         return true;
+    }
+
+    /** Correct an entry, with a reason (A8). Nobody can change or delete one any other way. */
+    public function correct(User $user, MileageEntry $entry): bool
+    {
+        return $user->role->atLeast(Role::Supervisor);
     }
 }

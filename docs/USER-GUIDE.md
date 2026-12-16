@@ -64,7 +64,7 @@ DutyBoard works out the miles and fills in your name and the time you saved it.
 
 Most of the time that's a typo, so fix the number and save again. If the readings really are right, for example because the unit was moved without a run being logged, tick **These readings are right** and save. The entry is kept with the warning, and a supervisor can see it.
 
-**After you save,** the entry is locked. If you made a mistake, tell your supervisor. Supervisor corrections, which keep the original reading and the reason, are coming next.
+**After you save,** the entry is locked. If you made a mistake, tell your supervisor, who can correct it. You'll see the correction on the entry, with who made it and why.
 
 **Keep patient information out.** The run number is all DutyBoard needs. Never enter a patient's name or an address.
 
@@ -72,5 +72,22 @@ Most of the time that's a typo, so fix the number and save again. If the reading
 
 **Run mileage** in the top bar lists every entry, newest first, with its miles. **With warnings** narrows it to entries saved with a warning, so you can check them. Narrow by **unit** and **date** the same way as truck checks. Open an entry to see its readings, the crew, and any warning.
 
-The dashboard shows each unit's current odometer, taken from its latest entry.
+The dashboard shows each unit's current odometer, taken from its latest entry. **Corrected** lists the entries a supervisor has corrected.
+
+## Correcting a mileage entry (supervisors)
+
+Saved entries are locked, but supervisors and administrators can correct one. DutyBoard keeps what the entry was before, who corrected it, when, and why.
+
+1. Open the entry from **Run mileage** and tap **Correct this entry**.
+2. The form starts with the entry's current values. Change only the ones that are wrong: unit, date, run number, start or end odometer, or the crew.
+3. Enter the **reason**, such as "End reading typed wrong, checked against the dashboard". Don't include patient information.
+4. Tap **Save correction**.
+
+DutyBoard checks the readings again. If they still don't add up, it warns you the same way it warns the crew. Tick **These readings are right** and save again if they really are right.
+
+**The unit's next run is checked too.** One run's end reading is where the next run should start. So when a typo in one entry gave the next entry a warning, correcting the first one clears the warning on the next. The next entry's readings never change.
+
+**The entry's page shows every correction,** oldest first, with who made it, when, the reason, and each value before and after. The first correction shows what the crew originally entered. Corrections can't be changed or deleted. To fix one, correct the entry again. Entries can't be deleted.
+
+If another supervisor corrects the same entry while you have the form open, DutyBoard won't save yours over theirs. Open the entry again to see their correction, then correct it again if needed.
 

@@ -157,7 +157,7 @@ class EnterRunMileageTest extends TestCase
         $this->assertSame(48150, $entry->previous_end_odometer);
 
         $this->actingAs(User::factory()->supervisor()->create())->get("/mileage/{$entry->id}")
-            ->assertSee('Saved with a warning.')
+            ->assertSee("These readings don't add up.", false)
             ->assertSee("The start reading doesn't match the unit's last end reading of 48,150.");
     }
 

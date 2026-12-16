@@ -29,13 +29,16 @@ Route::middleware('auth')->group(function () {
     Route::get('truck-checks/{truckCheck}', [TruckCheckController::class, 'show'])->name('truck-checks.show');
     Route::post('truck-checks/{truckCheck}/review', [TruckCheckController::class, 'review'])->name('truck-checks.review');
 
-    // Run mileage. Everyone enters it; supervisors see the list. There are
-    // no edit or delete routes: a saved entry is locked, and corrections
-    // come with their own screen. The controller checks who can do what.
+    // Run mileage. Everyone enters it; supervisors see the list and correct
+    // entries with a reason. There are no edit or delete routes: a saved
+    // entry changes only by a correction, which keeps the values before and
+    // after. The controller checks who can do what.
     Route::get('mileage', [MileageController::class, 'index'])->name('mileage.index');
     Route::get('mileage/create', [MileageController::class, 'create'])->name('mileage.create');
     Route::post('mileage', [MileageController::class, 'store'])->name('mileage.store');
     Route::get('mileage/{mileageEntry}', [MileageController::class, 'show'])->name('mileage.show');
+    Route::get('mileage/{mileageEntry}/correct', [MileageController::class, 'editCorrection'])->name('mileage.correct');
+    Route::post('mileage/{mileageEntry}/correct', [MileageController::class, 'correct'])->name('mileage.correct.store');
 
     // Admin → People, Units, and Checklist. The controllers check that the person is an administrator.
     Route::prefix('admin')->name('admin.')->group(function () {

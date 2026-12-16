@@ -7,7 +7,8 @@ namespace App\Enums;
  *
  * A warning doesn't stop an entry from being saved. The crew member sees it,
  * confirms the readings are right, and the entry is saved with the warning
- * so a supervisor can look at it. See decision 0010.
+ * so a supervisor can look at it. See decision 0010. A supervisor's
+ * correction checks the readings again (decision 0011).
  */
 enum MileageWarning: string
 {
@@ -16,6 +17,27 @@ enum MileageWarning: string
 
     /** The start reading isn't the unit's end reading from its last entry. */
     case StartMismatch = 'start_mismatch';
+
+    /**
+     * The warnings for a set of readings. A unit's first entry has no
+     * previous end reading, so there's nothing to compare its start with.
+     *
+     * @return list<self>
+     */
+    public static function check(int $start, int $end, ?int $previousEnd): array
+    {
+        $warnings = [];
+
+        if ($end < $start) {
+            $warnings[] = self::EndBelowStart;
+        }
+
+        if ($previousEnd !== null && $start !== $previousEnd) {
+            $warnings[] = self::StartMismatch;
+        }
+
+        return $warnings;
+    }
 
     /** What the crew member and supervisor are told, in plain words. */
     public function message(?int $previousEnd = null): string
