@@ -27,7 +27,7 @@ The first slice sets the structure everything else follows.
 - [x] Mileage entry with calculated miles and odometer warnings (A7)
 - [x] Supervisor corrections that keep the original value and reason (A8)
 - [x] Administrators remove a run entered twice; the row stays with who removed it (decision 0012)
-- [ ] Mileage and truck check reports with CSV export (A11)
+- [ ] Mileage and truck check reports with CSV export (A11). The mileage report is built; the truck check report is next
 - [x] Automated daily backups and a tested restore procedure (A14)
 
 ## Slice 3: Scheduling

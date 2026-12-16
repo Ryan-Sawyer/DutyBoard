@@ -12,6 +12,7 @@ use App\Models\User;
  * Everyone enters mileage (A7). Supervisors and administrators see every
  * entry and correct entries (A8). Administrators remove a run logged twice
  * (decision 0012). Crew see the entries they made or were on the crew for.
+ * Supervisors and administrators run the mileage report (A11).
  */
 class MileageEntryPolicy
 {
@@ -26,6 +27,12 @@ class MileageEntryPolicy
         return $user->role->atLeast(Role::Supervisor)
             || $entry->user_id === $user->id
             || $entry->crew()->whereKey($user->id)->exists();
+    }
+
+    /** The mileage report and its CSV downloads (A11). */
+    public function report(User $user): bool
+    {
+        return $user->role->atLeast(Role::Supervisor);
     }
 
     public function create(User $user): bool
