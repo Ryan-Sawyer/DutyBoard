@@ -48,6 +48,8 @@ Route::middleware('auth')->group(function () {
     // with filters, and CSV downloads of the same numbers.
     Route::get('reports/mileage', [ReportController::class, 'mileage'])->name('reports.mileage');
     Route::get('reports/mileage/csv', [ReportController::class, 'mileageCsv'])->name('reports.mileage.csv');
+    Route::get('reports/truck-checks', [ReportController::class, 'truckChecks'])->name('reports.truck-checks');
+    Route::get('reports/truck-checks/csv', [ReportController::class, 'truckChecksCsv'])->name('reports.truck-checks.csv');
 
     // Admin → People, Units, and Checklist. The controllers check that the person is an administrator.
     Route::prefix('admin')->name('admin.')->group(function () {
