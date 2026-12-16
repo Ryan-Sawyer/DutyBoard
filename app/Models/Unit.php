@@ -46,14 +46,17 @@ class Unit extends Model
     }
 
     /**
-     * The unit's latest run mileage entry. Its end reading is the unit's
-     * current odometer.
+     * The unit's latest run mileage entry, leaving out removed duplicates.
+     * Its end reading is the unit's current odometer.
      *
      * @return HasOne<MileageEntry, $this>
      */
     public function latestMileageEntry(): HasOne
     {
-        return $this->hasOne(MileageEntry::class)->ofMany(['run_date' => 'max', 'id' => 'max']);
+        return $this->hasOne(MileageEntry::class)->ofMany(
+            ['run_date' => 'max', 'id' => 'max'],
+            fn ($query) => $query->whereNull('removed_at'),
+        );
     }
 
     public function isInService(): bool

@@ -76,8 +76,8 @@ Rule of thumb: **controllers handle the screen, actions handle the rules.** If y
 | Folder | What's in it |
 |---|---|
 | `app/Enums/` | Fixed lists with rules attached: `Role`, `Certification` (which certification can fill which seat), and `MileageWarning` |
-| `app/Models/` | One class per table: `User`, `Station`, `Unit`, `AuditLog`, `ChecklistTemplate`, `ChecklistTemplateVersion`, `TruckCheck`, `TruckCheckAnswer`, `MileageEntry`, and later `Assignment`, … |
-| `app/Actions/` | Business rules, one class per thing a person can do: `CreateUser`, `DeactivateUser`, `SaveChecklist`, `SubmitTruckCheck`, `ReviewTruckCheck`, `EnterRunMileage`, `CorrectRunMileage`, and later `ApproveShiftRequest`, … |
+| `app/Models/` | One class per table: `User`, `Station`, `Unit`, `AuditLog`, `ChecklistTemplate`, `ChecklistTemplateVersion`, `TruckCheck`, `TruckCheckAnswer`, `MileageEntry`, `MileageCorrection`, and later `Assignment`, … |
+| `app/Actions/` | Business rules, one class per thing a person can do: `CreateUser`, `DeactivateUser`, `SaveChecklist`, `SubmitTruckCheck`, `ReviewTruckCheck`, `EnterRunMileage`, `CorrectRunMileage`, `RemoveDuplicateRun`, and later `ApproveShiftRequest`, … |
 | `app/Policies/` | Who's allowed to do what, by role and shift |
 | `app/Http/Controllers/` | Screens that are plain forms, such as People, Units, and truck checks |
 | `app/Livewire/` | Screens that update as you type *(planned)* |
@@ -109,7 +109,7 @@ Rule of thumb: **controllers handle the screen, actions handle the rules.** If y
 ### Rules the schema follows
 
 - **Schedules are rows, not documents.** One `assignments` row per person, per seat, per day: date, station, unit, seat, and user. The rotation pattern generates them. Pickups, coverage, and hours totals all query this one table.
-- **History is append-only.** Corrections, template versions, and the audit log only ever add rows. A submitted truck check stores the questions exactly as they were asked, so editing a template never changes past checks.
+- **History is append-only.** Corrections, template versions, and the audit log only ever add rows. A run entered twice is cleared, not deleted, and keeps who removed it (decision 0012). A submitted truck check stores the questions exactly as they were asked, so editing a template never changes past checks.
 - **Times are stored in UTC,** and each agency has a time zone setting. Hours are counted from real start and end times. A 24-hour shift that crosses a daylight-saving change is 23 or 25 hours, and the pay-period totals reflect that.
 - **Stations exist from the start,** even for an agency with one, so larger departments don't require a migration later.
 
@@ -130,7 +130,7 @@ DutyBoard must never hold patient information.
 
 - There are no fields for patient names, dates of birth, addresses, incident locations, complaints, or treatment.
 - The **run number** is the only link to a call. The call record stays in the agency's patient care reporting system.
-- Every free-text field (check notes, correction reasons, request reasons, calls for coverage) shows a reminder that patient information isn't allowed.
+- Every free-text field (check notes, correction and duplicate removal reasons, request reasons, calls for coverage) shows a reminder that patient information isn't allowed.
 - Texts never include patient information.
 - Development and tests use made-up data only.
 

@@ -20,6 +20,12 @@ use LogicException;
  * MileageCorrection row with the values before and after, so the original
  * entry can always be seen. Entries are never deleted. See decision 0011.
  *
+ * A run logged twice can be removed by an administrator, with
+ * App\Actions\Mileage\RemoveDuplicateRun. The row stays, with its run number,
+ * readings, warnings, and crew cleared, and records who removed it, when, and
+ * why. Removed runs are left out of lists, odometer checks, and totals. See
+ * decision 0012.
+ *
  * The warnings column holds the warnings for the current readings. They're
  * the ones the crew confirmed until a correction checks the readings again.
  */
@@ -41,6 +47,7 @@ class MileageEntry extends Model
             'previous_end_odometer' => 'integer',
             'warnings' => 'array',
             'entered_at' => 'datetime',
+            'removed_at' => 'datetime',
         ];
     }
 
@@ -74,10 +81,39 @@ class MileageEntry extends Model
         }
     }
 
-    /** Miles driven on the run. Negative when the end reading is below the start. */
-    public function miles(): int
+    /**
+     * Miles driven on the run. Negative when the end reading is below the
+     * start. Null for a removed duplicate, which has no readings.
+     */
+    public function miles(): ?int
     {
+        if (is_null($this->start_odometer) || is_null($this->end_odometer)) {
+            return null;
+        }
+
         return $this->end_odometer - $this->start_odometer;
+    }
+
+    /** True once an administrator has removed this run as a duplicate (decision 0012). */
+    public function isRemoved(): bool
+    {
+        return ! is_null($this->removed_at);
+    }
+
+    /**
+     * Runs that count: everything except removed duplicates.
+     *
+     * @param  Builder<MileageEntry>  $query
+     */
+    public function scopeNotRemoved(Builder $query): void
+    {
+        $query->whereNull('removed_at');
+    }
+
+    /** @param Builder<MileageEntry> $query */
+    public function scopeRemoved(Builder $query): void
+    {
+        $query->whereNotNull('removed_at');
     }
 
     /** @return list<MileageWarning> */
@@ -106,6 +142,7 @@ class MileageEntry extends Model
     public function scopeLatestForUnit(Builder $query, Unit $unit, string $onOrBefore): void
     {
         $query->where('unit_id', $unit->id)
+            ->whereNull('removed_at')
             ->whereDate('run_date', '<=', $onOrBefore)
             ->orderByDesc('run_date')
             ->orderByDesc('id');
@@ -113,13 +150,15 @@ class MileageEntry extends Model
 
     /**
      * A unit's entries that come before a place in its history: an earlier
-     * run date, or the same date and saved earlier. Newest first.
+     * run date, or the same date and saved earlier. Newest first. Removed
+     * duplicates aren't part of the history.
      *
      * @param  Builder<MileageEntry>  $query
      */
     public function scopeBeforeInUnit(Builder $query, int $unitId, string $runDate, int $entryId): void
     {
         $query->where('unit_id', $unitId)
+            ->whereNull('removed_at')
             ->where(fn (Builder $query) => $query->whereDate('run_date', '<', $runDate)
                 ->orWhere(fn (Builder $query) => $query->whereDate('run_date', $runDate)->where('id', '<', $entryId)))
             ->orderByDesc('run_date')
@@ -128,13 +167,15 @@ class MileageEntry extends Model
 
     /**
      * A unit's entries that come after a place in its history: a later run
-     * date, or the same date and saved later. Oldest first.
+     * date, or the same date and saved later. Oldest first. Removed
+     * duplicates aren't part of the history.
      *
      * @param  Builder<MileageEntry>  $query
      */
     public function scopeAfterInUnit(Builder $query, int $unitId, string $runDate, int $entryId): void
     {
         $query->where('unit_id', $unitId)
+            ->whereNull('removed_at')
             ->where(fn (Builder $query) => $query->whereDate('run_date', '>', $runDate)
                 ->orWhere(fn (Builder $query) => $query->whereDate('run_date', $runDate)->where('id', '>', $entryId)))
             ->orderBy('run_date')
@@ -183,6 +224,16 @@ class MileageEntry extends Model
     public function user(): BelongsTo
     {
         return $this->belongsTo(User::class);
+    }
+
+    /**
+     * The administrator who removed this run as a duplicate.
+     *
+     * @return BelongsTo<User, $this>
+     */
+    public function removedBy(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'removed_by_id');
     }
 
     /** @return BelongsToMany<User, $this> */

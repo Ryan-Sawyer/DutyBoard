@@ -72,7 +72,7 @@ Most of the time that's a typo, so fix the number and save again. If the reading
 
 **Run mileage** in the top bar lists every entry, newest first, with its miles. **With warnings** narrows it to entries saved with a warning, so you can check them. Narrow by **unit** and **date** the same way as truck checks. Open an entry to see its readings, the crew, and any warning.
 
-The dashboard shows each unit's current odometer, taken from its latest entry. **Corrected** lists the entries a supervisor has corrected.
+The dashboard shows each unit's current odometer, taken from its latest entry. **Corrected** lists the entries a supervisor has corrected. **Removed duplicates** lists runs an administrator removed because they were entered twice; they're left out of the other tabs.
 
 ## Correcting a mileage entry (supervisors)
 
@@ -87,7 +87,21 @@ DutyBoard checks the readings again. If they still don't add up, it warns you th
 
 **The unit's next run is checked too.** One run's end reading is where the next run should start. So when a typo in one entry gave the next entry a warning, correcting the first one clears the warning on the next. The next entry's readings never change.
 
-**The entry's page shows every correction,** oldest first, with who made it, when, the reason, and each value before and after. The first correction shows what the crew originally entered. Corrections can't be changed or deleted. To fix one, correct the entry again. Entries can't be deleted.
+**The entry's page shows every correction,** oldest first, with who made it, when, the reason, and each value before and after. The first correction shows what the crew originally entered. Corrections can't be changed or deleted. To fix one, correct the entry again. Entries can't be deleted, but a run entered twice can be removed by an administrator.
 
 If another supervisor corrects the same entry while you have the form open, DutyBoard won't save yours over theirs. Open the entry again to see their correction, then correct it again if needed.
+
+## Removing a duplicate run (administrators)
+
+When the same run was entered twice, an administrator can remove one of the two. Correcting won't do it, because both entries would still count.
+
+1. Open the duplicate from **Run mileage** and tap **Remove as duplicate**.
+2. Check that it's the right run, then enter **why** it's a duplicate, such as "Same run entered twice, run 1041 at 14:02 is the one to keep". Don't include patient information.
+3. Tap **Remove duplicate**.
+
+**The run isn't deleted.** Its run number, readings, and crew are cleared, and its page shows **Duplicate removed by** your name and username, the time, and your reason. The values it held stay in its history, the same way corrections do. It stops counting in mileage and in the unit's odometer, and it moves to the **Removed duplicates** tab.
+
+**The unit's next run is checked again** against the run before the duplicate. If the next crew started from the duplicate's reading, that run may now show a warning for a supervisor to look at.
+
+A removal can't be undone or corrected. If a run was removed by mistake, enter it again.
 

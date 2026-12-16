@@ -4,6 +4,8 @@ namespace App\Http\Controllers;
 
 use App\Actions\Mileage\CorrectRunMileage;
 use App\Actions\Mileage\EnterRunMileage;
+use App\Actions\Mileage\RemoveDuplicateRun;
+use App\Http\Requests\DuplicateRemovalRequest;
 use App\Http\Requests\MileageCorrectionRequest;
 use App\Http\Requests\MileageEntryRequest;
 use App\Models\MileageCorrection;
@@ -24,7 +26,9 @@ use Illuminate\View\View;
  * App\Actions\Mileage; this class connects them to the screens.
  *
  * There's no edit or delete. A correction is the only way to change an
- * entry, and it keeps the values before and after (decision 0011).
+ * entry, and it keeps the values before and after (decision 0011). A run
+ * logged twice is removed by an administrator, which clears its values but
+ * keeps the row and who removed it (decision 0012).
  */
 class MileageController extends Controller
 {
@@ -33,6 +37,7 @@ class MileageController extends Controller
         'all' => 'All entries',
         'warnings' => 'With warnings',
         'corrected' => 'Corrected',
+        'removed' => 'Removed duplicates',
     ];
 
     public function index(Request $request): View
@@ -47,8 +52,9 @@ class MileageController extends Controller
         ]);
         $showing = $filters['show'] ?? 'all';
 
-        $entries = MileageEntry::with(['unit', 'user'])
+        $entries = MileageEntry::with(['unit', 'user', 'removedBy'])
             ->withCount('corrections')
+            ->when($showing === 'removed', fn ($query) => $query->removed(), fn ($query) => $query->notRemoved())
             ->when($showing === 'warnings', fn ($query) => $query->withWarnings())
             ->when($showing === 'corrected', fn ($query) => $query->corrected())
             ->when($filters['unit'] ?? null, fn ($query, $unit) => $query->where('unit_id', $unit))
@@ -107,7 +113,7 @@ class MileageController extends Controller
     {
         Gate::authorize('view', $mileageEntry);
 
-        $mileageEntry->load(['unit', 'user', 'crew', 'corrections.user']);
+        $mileageEntry->load(['unit', 'user', 'crew', 'corrections.user', 'removedBy']);
 
         // Corrections store units and crew by id. Look up their names,
         // including units and people that have since been changed.
@@ -169,6 +175,28 @@ class MileageController extends Controller
         return redirect()->route('mileage.show', $entry)->with(
             'status',
             "Correction saved. {$entry->unit->name}, run {$entry->run_number}: ".number_format($miles).($miles === 1 ? ' mile.' : ' miles.')
+        );
+    }
+
+    /** The form to remove a run that was logged twice (decision 0012). */
+    public function editRemoval(MileageEntry $mileageEntry): View
+    {
+        Gate::authorize('removeDuplicate', $mileageEntry);
+
+        $mileageEntry->load(['unit', 'user', 'crew']);
+
+        return view('mileage.remove', ['entry' => $mileageEntry]);
+    }
+
+    public function remove(DuplicateRemovalRequest $request, MileageEntry $mileageEntry, RemoveDuplicateRun $removeDuplicateRun): RedirectResponse
+    {
+        $runNumber = $mileageEntry->run_number;
+
+        $entry = $removeDuplicateRun->handle($request->user(), $mileageEntry, $request->validated('reason'));
+
+        return redirect()->route('mileage.show', $entry)->with(
+            'status',
+            "Duplicate removed. {$entry->unit->name}, run {$runNumber} no longer counts in mileage. Its row stays, with who removed it."
         );
     }
 }

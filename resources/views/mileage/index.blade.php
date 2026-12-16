@@ -1,7 +1,11 @@
 @extends('layouts.app')
 @section('title', 'Run mileage')
 
-{{-- Supervisors: every run mileage entry, by unit and date, and the ones saved with warnings (A7). --}}
+{{--
+    Supervisors: every run mileage entry, by unit and date, and the ones saved
+    with warnings (A7). Removed duplicates are left out, and listed on their
+    own tab (decision 0012).
+--}}
 
 @section('content')
 <div class="row" style="margin-bottom:18px">
@@ -61,10 +65,17 @@
                     <tr>
                         <td><a href="{{ route('mileage.show', $entry) }}">{{ $entry->run_date->format('M j') }}</a></td>
                         <td>{{ $entry->unit->name }}</td>
-                        <td>{{ $entry->run_number }}</td>
-                        <td class="hide-on-phone">{{ number_format($entry->start_odometer) }}</td>
-                        <td class="hide-on-phone">{{ number_format($entry->end_odometer) }}</td>
-                        <td>{{ number_format($entry->miles()) }}</td>
+                        @if ($entry->isRemoved())
+                            <td>—</td>
+                            <td class="hide-on-phone">—</td>
+                            <td class="hide-on-phone">—</td>
+                            <td>—</td>
+                        @else
+                            <td>{{ $entry->run_number }}</td>
+                            <td class="hide-on-phone">{{ number_format($entry->start_odometer) }}</td>
+                            <td class="hide-on-phone">{{ number_format($entry->end_odometer) }}</td>
+                            <td>{{ number_format($entry->miles()) }}</td>
+                        @endif
                         <td class="hide-on-phone">{{ $entry->user->name }}</td>
                         <td>@include('mileage.status', ['entry' => $entry])</td>
                     </tr>
