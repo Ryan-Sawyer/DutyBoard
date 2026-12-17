@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use App\Enums\ChecklistItemType;
+use App\Models\Concerns\StoresTimesInUtc;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -17,6 +18,8 @@ use LogicException;
 #[Fillable(['checklist_template_id', 'version', 'sections', 'created_by'])]
 class ChecklistTemplateVersion extends Model
 {
+    use StoresTimesInUtc;
+
     // Rows never change, so there's no updated_at.
     const UPDATED_AT = null;
 

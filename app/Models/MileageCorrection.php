@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Models\Concerns\StoresTimesInUtc;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -22,6 +23,8 @@ use LogicException;
 #[Fillable(['mileage_entry_id', 'user_id', 'reason', 'field_changes', 'removes_duplicate'])]
 class MileageCorrection extends Model
 {
+    use StoresTimesInUtc;
+
     // Rows never change, so there's created_at but no updated_at.
     const UPDATED_AT = null;
 

@@ -55,6 +55,7 @@ Work through these on the server, in order. If you've installed apps with Docker
 # Before you start: the web address points at this server, and ports 80 and 443 are open.
 VERSION=0.1.0
 DOMAIN=dutyboard.example.org
+TIMEZONE=America/Chicago
 sudo mkdir -p /opt/dutyboard && cd /opt/dutyboard
 sudo curl -fsSL -o compose.yaml "https://raw.githubusercontent.com/Ryan-Sawyer/DutyBoard/v$VERSION/deploy/compose.yaml"
 sudo curl -fsSL -o .env "https://raw.githubusercontent.com/Ryan-Sawyer/DutyBoard/v$VERSION/deploy/.env.example"
@@ -62,6 +63,7 @@ sudo chmod 600 .env
 sudo sed -i \
   -e "s|^DUTYBOARD_VERSION=.*|DUTYBOARD_VERSION=${VERSION:?Set VERSION first}|" \
   -e "s|^DUTYBOARD_DOMAIN=.*|DUTYBOARD_DOMAIN=${DOMAIN:?Set DOMAIN first}|" \
+  -e "s|^APP_TIMEZONE=.*|APP_TIMEZONE=${TIMEZONE:?Set TIMEZONE first}|" \
   -e "s|^APP_KEY=$|APP_KEY=base64:$(openssl rand -base64 32)|" \
   -e "s|^DB_PASSWORD=$|DB_PASSWORD=$(openssl rand -hex 24)|" \
   .env
@@ -96,11 +98,12 @@ Keep SSH (port 22) open too, or you'll lock yourself out. A cloud provider may h
 
 ### 3. Download the compose file and settings
 
-Make a folder for DutyBoard and download the two files for your version. Set `VERSION` to the version you picked and `DOMAIN` to the web address, without `https://`. The next step uses both.
+Make a folder for DutyBoard and download the two files for your version. Set `VERSION` to the version you picked, `DOMAIN` to the web address, without `https://`, and `TIMEZONE` to your agency's time zone. The next step uses all three.
 
 ```bash
 VERSION=0.1.0
 DOMAIN=dutyboard.example.org
+TIMEZONE=America/Chicago
 sudo mkdir -p /opt/dutyboard
 cd /opt/dutyboard
 sudo curl -fsSL -o compose.yaml "https://raw.githubusercontent.com/Ryan-Sawyer/DutyBoard/v$VERSION/deploy/compose.yaml"
@@ -110,23 +113,26 @@ sudo chmod 600 .env
 
 `.env` holds your settings, including the encryption key and the database password. Only administrators of the server should be able to read it.
 
+The time zone is a name such as `America/New_York`, `America/Chicago`, `America/Denver`, `America/Phoenix` or `America/Los_Angeles`. On the server, `timedatectl list-timezones` lists them all. Every screen, date filter, report and CSV uses it, so a truck check done at 7:30 PM counts on that day.
+
 ### 4. Fill in the settings
 
-This one command fills in all four settings in `.env`: the version and web address from step 3, a new encryption key, and a new database password.
+This one command fills in all five settings in `.env`: the version, web address and time zone from step 3, a new encryption key, and a new database password.
 
 ```bash
 sudo sed -i \
   -e "s|^DUTYBOARD_VERSION=.*|DUTYBOARD_VERSION=${VERSION:?Set VERSION first}|" \
   -e "s|^DUTYBOARD_DOMAIN=.*|DUTYBOARD_DOMAIN=${DOMAIN:?Set DOMAIN first}|" \
+  -e "s|^APP_TIMEZONE=.*|APP_TIMEZONE=${TIMEZONE:?Set TIMEZONE first}|" \
   -e "s|^APP_KEY=$|APP_KEY=base64:$(openssl rand -base64 32)|" \
   -e "s|^DB_PASSWORD=$|DB_PASSWORD=$(openssl rand -hex 24)|" \
   .env
 ```
 
-It always sets the version and web address from `VERSION` and `DOMAIN`, and stops if either is empty. It only makes a key and a password where `.env` has none, so running it again never replaces the ones you have. Check that every line has a value:
+It always sets the version, web address and time zone from `VERSION`, `DOMAIN` and `TIMEZONE`, and stops if any is empty. It only makes a key and a password where `.env` has none, so running it again never replaces the ones you have. Check that every line has a value:
 
 ```bash
-sudo grep -E '^(DUTYBOARD_VERSION|DUTYBOARD_DOMAIN|APP_KEY|DB_PASSWORD)=' .env
+sudo grep -E '^(DUTYBOARD_VERSION|DUTYBOARD_DOMAIN|APP_TIMEZONE|APP_KEY|DB_PASSWORD)=' .env
 ```
 
 **Keep a copy of `.env` somewhere safe and private**, such as your agency's password manager. Without `APP_KEY`, encrypted data in a backup can't be read. Don't change `APP_KEY` or `DB_PASSWORD` after the first start.
@@ -197,6 +203,8 @@ The containers start again by themselves after the server reboots. Never run `do
 
 To change a setting in `.env`, such as `SESSION_LIFETIME` (minutes before an idle sign-in expires), edit the file and run `sudo docker compose up -d`. That starts the app again with the new setting; `restart` alone doesn't read `.env` again. Never change `APP_KEY` or `DB_PASSWORD` on a running install.
 
+**Time zone.** `APP_TIMEZONE` is your agency's time zone, such as `America/Chicago`. An install from before this setting has no such line and shows times in UTC: add `APP_TIMEZONE=America/Chicago` (with your zone) to `.env` and run `sudo docker compose up -d`. DutyBoard stores every time in UTC, so the records you already have show in your time zone straight away, and changing the setting later is safe. A misspelled name stops the app; `sudo docker compose logs --tail 20 app` shows a message naming `APP_TIMEZONE`. `BACKUP_TIME` stays in UTC.
+
 ## Backups
 
 The `backup` container makes a backup of the database every day at 08:00 UTC (early morning in the US), and keeps the newest 14. They're files in the `backups` folder next to `compose.yaml`, such as `/opt/dutyboard/backups/dutyboard-2026-12-15-080000.dump`. Each one is read back before it's kept, so a damaged backup is never saved.
@@ -208,7 +216,7 @@ cd /opt/dutyboard
 sudo docker compose exec backup backup-now
 ```
 
-To change when it runs or how many it keeps, set `BACKUP_TIME` (a 24-hour time in UTC) or `BACKUP_KEEP` in `.env`, then run `sudo docker compose up -d`. To see the backups it has made, run `sudo docker compose logs backup`.
+To change when it runs or how many it keeps, set `BACKUP_TIME` (a 24-hour time in UTC, not your agency's time zone) or `BACKUP_KEEP` in `.env`, then run `sudo docker compose up -d`. To see the backups it has made, run `sudo docker compose logs backup`.
 
 **Copy backups off the server.** A backup on the same server won't help if the server is lost. Copy the `backups` folder somewhere else regularly, for example with `rsync` or your backup software, and keep it with your copy of `.env`: a backup is only useful together with the `APP_KEY` from the same install. The database holds everything DutyBoard stores; there are no other files to back up.
 

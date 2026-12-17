@@ -57,6 +57,7 @@ Read [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) first. It's one page. The shor
 - DutyBoard follows **standard Laravel conventions**. If you've done the free [Laravel Bootcamp](https://bootcamp.laravel.com), you already know where things live.
 - Code is named after what **stations call things**: `TruckCheck`, `Deficiency`, `MileageEntry`, `ShiftRequest`, `CallForCoverage`.
 - Each business rule lives in **one place**, with a comment explaining why it exists.
+- **Times are stored in UTC and used in the agency's time zone** (`APP_TIMEZONE`, [decision 0013](docs/decisions/0013-agency-time-zone-with-utc-storage.md)). Use `now()`, Carbon and model attributes as usual; every model uses `StoresTimesInUtc`. To pick records by day on a time column, use a range from the start of the day to the start of the next, not `whereDate`. Tests run in UTC; `tests/Feature/TimeZoneTest.php` shows how to test in another zone.
 
 ## Style
 

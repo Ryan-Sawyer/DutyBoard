@@ -59,13 +59,14 @@ return [
     | Application Timezone
     |--------------------------------------------------------------------------
     |
-    | Here you may specify the default timezone for your application, which
-    | will be used by the PHP date and date-time functions. The timezone
-    | is set to "UTC" by default as it is suitable for most use cases.
+    | The agency's time zone, such as America/Chicago (APP_TIMEZONE). Every
+    | screen, date filter, report and CSV uses it, so an evening truck check
+    | counts on the day it was done. Times are still stored in UTC; see
+    | docs/decisions/0013. Without a setting, DutyBoard uses UTC.
     |
     */
 
-    'timezone' => 'UTC',
+    'timezone' => env('APP_TIMEZONE') ?: 'UTC',
 
     /*
     |--------------------------------------------------------------------------

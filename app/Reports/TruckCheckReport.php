@@ -17,7 +17,7 @@ use Illuminate\Support\LazyCollection;
  * For each unit the report counts checks and the days that had at least one
  * check, so a supervisor can see which units went unchecked and on how many
  * days. Days after today aren't counted as missed. A check's day is the day
- * it was submitted, in the time zone the app runs in.
+ * it was submitted, in the agency's time zone (APP_TIMEZONE).
  *
  * Deficiencies are the Fail answers on a check (A5). A check's deficiencies
  * are open until a supervisor marks the check reviewed (A6). The list of
@@ -55,7 +55,8 @@ final class TruckCheckReport
         $totals = $this->checks()->toBase()
             ->selectRaw('unit_id')
             ->selectRaw('count(*) as checks')
-            ->selectRaw('count(distinct cast(submitted_at as date)) as days_checked')
+            // submitted_at holds UTC, so turn it into agency time before taking the day.
+            ->selectRaw("count(distinct cast((submitted_at at time zone 'UTC') at time zone ? as date)) as days_checked", [date_default_timezone_get()])
             ->selectRaw('count(*) filter (where deficiency_count > 0) as with_deficiencies')
             ->selectRaw('coalesce(sum(deficiency_count), 0) as deficiencies')
             ->selectRaw('count(*) filter (where deficiency_count > 0 and reviewed_at is null) as open')
@@ -85,7 +86,9 @@ final class TruckCheckReport
                 withDeficiencies: (int) ($row->with_deficiencies ?? 0),
                 deficiencies: (int) ($row->deficiencies ?? 0),
                 open: (int) ($row->open ?? 0),
-                lastCheckedAt: isset($row->last_checked_at) ? CarbonImmutable::parse($row->last_checked_at) : null,
+                lastCheckedAt: isset($row->last_checked_at)
+                    ? CarbonImmutable::parse($row->last_checked_at, 'UTC')->setTimezone(date_default_timezone_get())
+                    : null,
             );
         })->values();
     }
@@ -166,8 +169,8 @@ final class TruckCheckReport
     private function checks(): Builder
     {
         return TruckCheck::query()
-            ->whereDate('submitted_at', '>=', $this->from->toDateString())
-            ->whereDate('submitted_at', '<=', $this->to->toDateString())
+            ->submittedFrom($this->from->toDateString())
+            ->submittedUntil($this->to->toDateString())
             ->when($this->unit, fn (Builder $query, Unit $unit) => $query->where('unit_id', $unit->id));
     }
 
