@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\AuditLog;
 use App\Models\MileageEntry;
 use App\Models\TruckCheck;
 use App\Models\TruckCheckAnswer;
@@ -23,6 +24,9 @@ use Symfony\Component\HttpFoundation\StreamedResponse;
  * The mileage report shows miles by unit for a date range, with totals. The
  * truck check report shows checks by unit and day, with deficiencies. The
  * rules for what counts are in App\Reports.
+ *
+ * Every CSV download is written to the audit log, because the files take
+ * staff names off the server. Opening a report page isn't logged.
  */
 class ReportController extends Controller
 {
@@ -55,6 +59,7 @@ class ReportController extends Controller
 
         $request->validate(['rows' => ['required', 'in:'.implode(',', self::MILEAGE_DOWNLOADS)]]);
         $report = $this->mileageReport($request);
+        $this->logDownload('mileage', $request->query('rows'), $report);
 
         if ($request->query('rows') === 'runs') {
             return Csv::download(
@@ -115,6 +120,7 @@ class ReportController extends Controller
 
         $request->validate(['rows' => ['required', 'in:'.implode(',', self::TRUCK_CHECK_DOWNLOADS)]]);
         $report = $this->truckCheckReport($request);
+        $this->logDownload('truck checks', $request->query('rows'), $report);
 
         $status = fn (TruckCheck $check) => match (true) {
             ! $check->hasDeficiencies() => 'No deficiencies',
@@ -178,6 +184,18 @@ class ReportController extends Controller
             ['Unit', 'Checks', 'Days with a check', 'Days without a check', 'Checks with deficiencies', 'Deficiencies', 'Checks still open', 'Last check'],
             [...$rows->map($line), $line(TruckCheckReport::total($rows))],
         );
+    }
+
+    /** Record who downloaded which CSV, for which dates and unit. */
+    private function logDownload(string $reportName, string $rows, MileageReport|TruckCheckReport $report): void
+    {
+        AuditLog::record('Downloaded report CSV', $report->unit, array_filter([
+            'report' => $reportName,
+            'rows' => $rows,
+            'from' => $report->from->toDateString(),
+            'to' => $report->to->toDateString(),
+            'unit' => $report->unit?->name,
+        ]));
     }
 
     private function mileageReport(Request $request): MileageReport

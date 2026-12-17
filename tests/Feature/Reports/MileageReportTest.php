@@ -5,6 +5,7 @@ namespace Tests\Feature\Reports;
 use App\Actions\Mileage\CorrectRunMileage;
 use App\Actions\Mileage\EnterRunMileage;
 use App\Actions\Mileage\RemoveDuplicateRun;
+use App\Models\AuditLog;
 use App\Models\MileageEntry;
 use App\Models\Unit;
 use App\Models\User;
@@ -255,5 +256,16 @@ class MileageReportTest extends TestCase
 
         $rows = $this->csvRows($this->actingAs($this->supervisor)->get('/reports/mileage/csv?rows=units'));
         $this->assertSame("'=cmd", $rows[1][0]);
+    }
+
+    public function test_every_csv_download_is_written_to_the_audit_log(): void
+    {
+        $this->actingAs($this->supervisor)->get('/reports/mileage')->assertOk();
+        $this->actingAs($this->supervisor)->get('/reports/mileage/csv?rows=runs&from=2026-12-01&to=2026-12-15')->streamedContent();
+
+        $entry = AuditLog::where('action', 'Downloaded report CSV')->sole();
+        $this->assertTrue($entry->user->is($this->supervisor));
+        $this->assertNull($entry->subject_id);
+        $this->assertEquals(['report' => 'mileage', 'rows' => 'runs', 'from' => '2026-12-01', 'to' => '2026-12-15'], $entry->details);
     }
 }
