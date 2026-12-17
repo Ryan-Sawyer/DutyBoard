@@ -19,7 +19,7 @@ FROM composer:2 AS composer
 # Keep this on the PHP version CI tests with (php-version in ci.yml).
 # On PHP 8.6, artisan's console output crashes inside nunomaduro/termwind
 # (mb_strimwidth in Styles::trimText), so the containers never start.
-FROM php:8.4-cli-bookworm AS dev
+FROM php:8.6-cli-bookworm AS dev
 
 RUN apt-get update \
     && apt-get install -y --no-install-recommends libpq-dev libicu-dev libzip-dev unzip \
@@ -42,7 +42,7 @@ CMD ["php", "artisan", "serve", "--host=0.0.0.0", "--port=8000"]
 # ---------------------------------------------------------------------------
 
 # Same PHP version as dev and CI, for the same reason.
-FROM php:8.4-fpm-bookworm AS app
+FROM php:8.6-fpm-bookworm AS app
 
 RUN apt-get update \
     && apt-get install -y --no-install-recommends libpq-dev libicu-dev libzip-dev unzip \
