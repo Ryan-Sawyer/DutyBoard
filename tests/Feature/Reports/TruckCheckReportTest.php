@@ -3,6 +3,7 @@
 namespace Tests\Feature\Reports;
 
 use App\Actions\TruckChecks\ReviewTruckCheck;
+use App\Models\AuditLog;
 use App\Models\ChecklistTemplateVersion;
 use App\Models\TruckCheck;
 use App\Models\Unit;
@@ -251,6 +252,33 @@ class TruckCheckReportTest extends TestCase
             // A note typed to look like a spreadsheet formula is kept as plain text.
             ['2026-12-02', '07:00', 'Medic 1', 'Exterior', 'Tires', '\'=HYPERLINK("x")', 'Jordan Alvarez', 'Open', '', '', ''],
         ], $this->csvRows($response));
+    }
+
+    public function test_every_csv_download_is_written_to_the_audit_log(): void
+    {
+        $medic1 = Unit::factory()->create(['name' => 'Medic 1']);
+
+        $this->actingAs($this->supervisor)->get('/reports/truck-checks')->assertOk();
+        $this->assertSame(0, AuditLog::where('action', 'Downloaded report CSV')->count(), 'Opening the page is not logged.');
+
+        $this->actingAs($this->supervisor)
+            ->get("/reports/truck-checks/csv?rows=deficiencies&from=2026-12-01&to=2026-12-05&unit={$medic1->id}")
+            ->streamedContent();
+
+        $entry = AuditLog::where('action', 'Downloaded report CSV')->sole();
+        $this->assertTrue($entry->user->is($this->supervisor));
+        $this->assertTrue($entry->subject_id === $medic1->id);
+        $this->assertEquals([
+            'report' => 'truck checks',
+            'rows' => 'deficiencies',
+            'from' => '2026-12-01',
+            'to' => '2026-12-05',
+            'unit' => 'Medic 1',
+        ], $entry->details);
+
+        // A refused download isn't logged.
+        $this->actingAs($this->crew)->get('/reports/truck-checks/csv?rows=units')->assertForbidden();
+        $this->assertSame(1, AuditLog::where('action', 'Downloaded report CSV')->count());
     }
 
     public function test_a11_csv_needs_a_known_kind_of_rows(): void

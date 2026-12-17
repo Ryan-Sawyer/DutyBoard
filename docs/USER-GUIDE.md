@@ -126,7 +126,7 @@ Each unit gets a line with its number of **runs**, its **miles**, how many of th
 - **Download by unit (CSV)** is the same table as the page, with the Total line, plus a column for runs with an end below the start.
 - **Download every run (CSV)** lists each run that counts, oldest first: date, unit, run number, start and end odometer, miles, crew, who entered it, whether it was corrected, and its warnings. Use it to check the totals or for your own records.
 
-Both downloads cover the dates and unit shown on the page, and the file name says which. The run list holds staff names, so keep the files where only the people who need them can open them.
+Both downloads cover the dates and unit shown on the page, and the file name says which. The run list holds staff names, so keep the files where only the people who need them can open them. Each download is recorded in the audit trail with who downloaded it.
 
 ## Truck check report (supervisors)
 
@@ -155,4 +155,4 @@ A check's day is the day it was submitted, by the time shown on its record.
 - **Download every check (CSV)** lists each check in the range, oldest first: date, time, unit, who completed it, checklist version, number of deficiencies, whether it's open or reviewed, and the review.
 - **Download every deficiency (CSV)** lists each Fail in the range, oldest first: date, time, unit, the item, the crew's note, who completed the check, whether it's open or reviewed, and the review.
 
-All three cover the dates and unit shown on the page. The check and deficiency lists hold staff names, so keep the files where only the people who need them can open them.
+All three cover the dates and unit shown on the page. The check and deficiency lists hold staff names, so keep the files where only the people who need them can open them. Each download is recorded in the audit trail with who downloaded it.
