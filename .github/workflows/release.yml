@@ -57,7 +57,7 @@ jobs:
             type=semver,pattern={{major}}.{{minor}}
 
       # Intel/AMD servers and ARM ones (such as a Raspberry Pi 4 or 5).
-      - uses: docker/build-push-action@v6
+      - uses: docker/build-push-action@v7
         with:
           context: .
           target: ${{ matrix.target }}
