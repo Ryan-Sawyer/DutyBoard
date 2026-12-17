@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Models\Concerns\StoresTimesInUtc;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -18,6 +19,8 @@ use LogicException;
 #[Fillable(['user_id', 'action', 'subject_type', 'subject_id', 'details', 'ip_address'])]
 class AuditLog extends Model
 {
+    use StoresTimesInUtc;
+
     protected $table = 'audit_log';
 
     // The table has created_at but no updated_at, because rows never change.

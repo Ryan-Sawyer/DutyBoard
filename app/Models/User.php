@@ -4,6 +4,7 @@ namespace App\Models;
 
 use App\Enums\Certification;
 use App\Enums\Role;
+use App\Models\Concerns\StoresTimesInUtc;
 use Database\Factories\UserFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Hidden;
@@ -21,6 +22,8 @@ class User extends Authenticatable
 {
     /** @use HasFactory<UserFactory> */
     use HasFactory, TwoFactorAuthenticatable;
+
+    use StoresTimesInUtc;
 
     protected function casts(): array
     {

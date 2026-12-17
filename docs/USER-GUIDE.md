@@ -42,7 +42,7 @@ On the **Truck checks** screen:
 
 Narrow any list by **unit** and by **date** (From and To), then choose **Show**. Out-of-service units are in the unit list, so their history stays easy to find. The list shows 50 checks at a time, newest first; use **Older** and **Newer** to page through.
 
-Times are shown in the server's time zone (UTC) for now. A time zone setting for your agency comes with scheduling.
+Dates and times are in your agency's time zone, which your administrator sets when installing DutyBoard. A check done at 7:30 PM shows 19:30 and counts on that day.
 
 ## Entering run mileage
 
@@ -145,7 +145,7 @@ Each unit gets a line with:
 
 Units in service show even with no checks, so a unit nobody checked stands out. A unit out of service shows when it had checks in the range. Select a unit's name to open its checks in **Truck checks** for the same dates.
 
-A check's day is the day it was submitted, by the time shown on its record.
+A check's day is the day it was submitted in your agency's time zone, by the time shown on its record. A check done late in the evening counts on that day.
 
 **Open deficiencies** lists every Fail that no supervisor has reviewed yet, from any date, not just the range, because an old Fail nobody has looked at is still open. With a unit picked, it lists just that unit's. Select the time to open the check and mark it reviewed. Once reviewed, it leaves the list.
 

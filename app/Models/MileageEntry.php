@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use App\Enums\MileageWarning;
+use App\Models\Concerns\StoresTimesInUtc;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
@@ -35,6 +36,8 @@ use LogicException;
 ])]
 class MileageEntry extends Model
 {
+    use StoresTimesInUtc;
+
     /** True only while a correction is being saved. */
     private static bool $correcting = false;
 

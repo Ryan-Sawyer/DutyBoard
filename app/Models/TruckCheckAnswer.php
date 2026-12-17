@@ -4,6 +4,7 @@ namespace App\Models;
 
 use App\Enums\ChecklistItemType;
 use App\Enums\CheckResult;
+use App\Models\Concerns\StoresTimesInUtc;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -19,6 +20,8 @@ use LogicException;
 #[Fillable(['truck_check_id', 'position', 'section', 'label', 'type', 'result', 'value', 'note'])]
 class TruckCheckAnswer extends Model
 {
+    use StoresTimesInUtc;
+
     public $timestamps = false;
 
     protected function casts(): array

@@ -35,7 +35,7 @@ The first slice sets the structure everything else follows.
 - [ ] Shifts, shift supervisors, shift templates, and rotation patterns
 - [ ] Monthly schedule with staffing warnings, draft and published states, and copy forward (A9)
 - [ ] Month, day, and "my shifts" views. Print and PDF (A10)
-- [ ] Settings: time zone, pay period start and length, consecutive-hours limit
+- [ ] Settings: pay period start and length, consecutive-hours limit (the agency's time zone is already the `APP_TIMEZONE` setting, decision 0013)
 
 ## Slice 4: Pickup, coverage, and approvals
 

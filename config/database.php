@@ -97,6 +97,9 @@ return [
             'prefix_indexes' => true,
             'search_path' => 'public',
             'sslmode' => env('DB_SSLMODE', 'prefer'),
+            // Time columns hold UTC (docs/decisions/0013), so the database's
+            // own clock (such as a column's default) must be UTC too.
+            'timezone' => 'UTC',
         ],
 
         'sqlsrv' => [

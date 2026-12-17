@@ -16,6 +16,7 @@ Short notes on choices that shaped DutyBoard, and why they were made. They save 
 | [0010](0010-mileage-warnings-ask-to-confirm.md) | Odometer warnings ask the crew to confirm, and don't block the entry | Accepted |
 | [0011](0011-mileage-corrections-keep-every-change.md) | Mileage corrections change the entry and keep every change | Proposed |
 | [0012](0012-remove-duplicate-runs-by-clearing-them.md) | Remove a duplicate run by clearing it, not deleting it | Proposed |
+| [0013](0013-agency-time-zone-with-utc-storage.md) | Work in the agency's time zone, and store times in UTC | Proposed |
 
 ## Adding one
 

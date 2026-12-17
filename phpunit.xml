@@ -21,6 +21,7 @@
         <!-- Tests always use these settings and the dutyboard_test database,
              so running them never touches your development data. -->
         <env name="APP_ENV" value="testing" force="true"/>
+        <env name="APP_TIMEZONE" value="UTC" force="true"/>
         <env name="APP_MAINTENANCE_DRIVER" value="file" force="true"/>
         <env name="BCRYPT_ROUNDS" value="4" force="true"/>
         <env name="BROADCAST_CONNECTION" value="null" force="true"/>

@@ -2,11 +2,13 @@
 
 namespace App\Models;
 
+use App\Models\Concerns\StoresTimesInUtc;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Support\Carbon;
 use LogicException;
 
 /**
@@ -18,6 +20,8 @@ use LogicException;
 #[Fillable(['unit_id', 'user_id', 'checklist_template_version_id', 'deficiency_count', 'submitted_at'])]
 class TruckCheck extends Model
 {
+    use StoresTimesInUtc;
+
     /** The only columns a review may set. Everything else is fixed at submission. */
     private const REVIEW_COLUMNS = ['reviewed_at', 'reviewed_by', 'review_note', 'updated_at'];
 
@@ -69,6 +73,28 @@ class TruckCheck extends Model
     public function scopeNeedingReview(Builder $query): void
     {
         $query->where('deficiency_count', '>', 0)->whereNull('reviewed_at');
+    }
+
+    /**
+     * Checks submitted on or after the start of a day, in the agency's time
+     * zone. The day is a date such as 2026-12-16.
+     *
+     * @param  Builder<TruckCheck>  $query
+     */
+    public function scopeSubmittedFrom(Builder $query, string $day): void
+    {
+        $query->where('submitted_at', '>=', Carbon::parse($day)->startOfDay());
+    }
+
+    /**
+     * Checks submitted before the end of a day, in the agency's time zone, so
+     * a check at 7:30 PM in Chicago counts on its own day, not the next.
+     *
+     * @param  Builder<TruckCheck>  $query
+     */
+    public function scopeSubmittedUntil(Builder $query, string $day): void
+    {
+        $query->where('submitted_at', '<', Carbon::parse($day)->addDay()->startOfDay());
     }
 
     /** @return BelongsTo<Unit, $this> */

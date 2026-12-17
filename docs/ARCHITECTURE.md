@@ -111,7 +111,7 @@ Rule of thumb: **controllers handle the screen, actions handle the rules.** If y
 
 - **Schedules are rows, not documents.** One `assignments` row per person, per seat, per day: date, station, unit, seat, and user. The rotation pattern generates them. Pickups, coverage, and hours totals all query this one table.
 - **History is append-only.** Corrections, template versions, and the audit log only ever add rows. A run entered twice is cleared, not deleted, and keeps who removed it (decision 0012). A submitted truck check stores the questions exactly as they were asked, so editing a template never changes past checks.
-- **Times are stored in UTC,** and each agency has a time zone setting. Hours are counted from real start and end times. A 24-hour shift that crosses a daylight-saving change is 23 or 25 hours, and the pay-period totals reflect that.
+- **Times are stored in UTC,** and each agency has a time zone setting (`APP_TIMEZONE`, decision 0013). Hours are counted from real start and end times. A 24-hour shift that crosses a daylight-saving change is 23 or 25 hours, and the pay-period totals reflect that.
 - **Stations exist from the start,** even for an agency with one, so larger departments don't require a migration later.
 
 ## Text messages

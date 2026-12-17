@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Models\Concerns\StoresTimesInUtc;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasMany;
@@ -19,6 +20,8 @@ use Illuminate\Database\Eloquent\Relations\HasOne;
 #[Fillable(['name'])]
 class ChecklistTemplate extends Model
 {
+    use StoresTimesInUtc;
+
     /** The agency's truck check checklist, or null before an administrator sets one up. */
     public static function current(): ?self
     {
