@@ -23,6 +23,8 @@
     </div>
 </div>
 
+@include('reports.partials.tabs')
+
 <form method="GET" action="{{ route('reports.mileage') }}" class="card filters">
     <label>From
         <input type="date" name="from" value="{{ $report->from->toDateString() }}">

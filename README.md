@@ -8,7 +8,7 @@ DutyBoard is a web app that crews use from a phone in the truck bay and supervis
 
 ## What it does
 
-- **Truck checks:** editable checklists answered as Pass / Fail / N/A, a number, or text. Every Fail needs a note, and supervisors review deficiencies.
+- **Truck checks:** editable checklists answered as Pass / Fail / N/A, a number, or text. Every Fail needs a note, and supervisors review deficiencies. A truck check report shows checks, days without a check, and open deficiencies by unit, with CSV downloads.
 - **Run mileage:** start and end odometer per run, with warnings for readings that don't add up. Corrections keep the original value and the reason, and a run entered twice can be removed without losing the record. A mileage report shows miles by unit for any date range, with totals and CSV downloads.
 - **Shift scheduling:** monthly schedules built from shift templates and rotation patterns (for example, 48/96), with staffing warnings, draft and published states, and shift pickup and coverage requests that a supervisor approves.
 - **Text notifications:** one-way SMS for calls for coverage, approvals, and published schedules.

@@ -78,7 +78,7 @@ Rule of thumb: **controllers handle the screen, actions handle the rules.** If y
 | `app/Enums/` | Fixed lists with rules attached: `Role`, `Certification` (which certification can fill which seat), and `MileageWarning` |
 | `app/Models/` | One class per table: `User`, `Station`, `Unit`, `AuditLog`, `ChecklistTemplate`, `ChecklistTemplateVersion`, `TruckCheck`, `TruckCheckAnswer`, `MileageEntry`, `MileageCorrection`, and later `Assignment`, … |
 | `app/Actions/` | Business rules, one class per thing a person can do: `CreateUser`, `DeactivateUser`, `SaveChecklist`, `SubmitTruckCheck`, `ReviewTruckCheck`, `EnterRunMileage`, `CorrectRunMileage`, `RemoveDuplicateRun`, and later `ApproveShiftRequest`, … |
-| `app/Reports/` | Reports and the numbers in them, such as `MileageReport` (miles by unit for a date range). The CSV writer is `app/Support/Csv.php` |
+| `app/Reports/` | Reports and the numbers in them, such as `MileageReport` (miles by unit for a date range) and `TruckCheckReport` (checks and deficiencies by unit for a date range). The CSV writer is `app/Support/Csv.php` |
 | `app/Policies/` | Who's allowed to do what, by role and shift |
 | `app/Http/Controllers/` | Screens that are plain forms, such as People, Units, and truck checks |
 | `app/Livewire/` | Screens that update as you type *(planned)* |

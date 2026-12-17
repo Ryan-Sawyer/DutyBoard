@@ -107,7 +107,7 @@ A removal can't be undone or corrected. If a run was removed by mistake, enter i
 
 ## Mileage report (supervisors)
 
-**Reports** in the top bar opens the mileage report: miles by unit for a date range, with totals. Supervisors and administrators can see it; crew can't.
+**Reports** in the top bar opens the mileage report, on the **Mileage** tab: miles by unit for a date range, with totals. Supervisors and administrators can see it; crew can't.
 
 1. Pick the **From** and **To** dates. With no dates, the report covers this month so far.
 2. Leave **Unit** on **All units**, or pick one. Out-of-service units are in the list, so their history can be reported on.
@@ -127,3 +127,32 @@ Each unit gets a line with its number of **runs**, its **miles**, how many of th
 - **Download every run (CSV)** lists each run that counts, oldest first: date, unit, run number, start and end odometer, miles, crew, who entered it, whether it was corrected, and its warnings. Use it to check the totals or for your own records.
 
 Both downloads cover the dates and unit shown on the page, and the file name says which. The run list holds staff names, so keep the files where only the people who need them can open them.
+
+## Truck check report (supervisors)
+
+In **Reports**, choose the **Truck checks** tab. It shows, for a date range, how many truck checks each unit had, how many days it went without one, and its deficiencies. Supervisors and administrators can see it; crew can't. The dates and unit you picked carry over when you switch between the two reports.
+
+Pick the dates and unit and choose **Show**, the same way as the mileage report. With no dates, it covers this month so far.
+
+Each unit gets a line with:
+
+- **Checks:** how many checks were submitted in the range.
+- **Days with a check:** how many days had at least one check, out of the days counted. Two checks on the same day count as one day.
+- **Days without:** the days counted that had no check. Days after today aren't counted, so a range that runs to the end of the month doesn't show the rest of the month as missed.
+- **With deficiencies:** checks that had at least one Fail.
+- **Still open:** checks with a Fail that no supervisor has marked reviewed yet.
+- **Last check:** the newest check in the range.
+
+Units in service show even with no checks, so a unit nobody checked stands out. A unit out of service shows when it had checks in the range. Select a unit's name to open its checks in **Truck checks** for the same dates.
+
+A check's day is the day it was submitted, by the time shown on its record.
+
+**Open deficiencies** lists every Fail that no supervisor has reviewed yet, from any date, not just the range, because an old Fail nobody has looked at is still open. With a unit picked, it lists just that unit's. Select the time to open the check and mark it reviewed. Once reviewed, it leaves the list.
+
+**Download it as CSV:**
+
+- **Download by unit (CSV)** is the same table as the page, with the Total line and the number of Fail answers.
+- **Download every check (CSV)** lists each check in the range, oldest first: date, time, unit, who completed it, checklist version, number of deficiencies, whether it's open or reviewed, and the review.
+- **Download every deficiency (CSV)** lists each Fail in the range, oldest first: date, time, unit, the item, the crew's note, who completed the check, whether it's open or reviewed, and the review.
+
+All three cover the dates and unit shown on the page. The check and deficiency lists hold staff names, so keep the files where only the people who need them can open them.

@@ -3,9 +3,13 @@
 namespace App\Http\Controllers;
 
 use App\Models\MileageEntry;
+use App\Models\TruckCheck;
+use App\Models\TruckCheckAnswer;
 use App\Models\Unit;
 use App\Reports\MileageReport;
 use App\Reports\MileageReportRow;
+use App\Reports\TruckCheckReport;
+use App\Reports\TruckCheckReportRow;
 use App\Support\Csv;
 use Carbon\CarbonImmutable;
 use Illuminate\Http\Request;
@@ -17,12 +21,16 @@ use Symfony\Component\HttpFoundation\StreamedResponse;
  * Reports for supervisors and administrators, with CSV downloads (A11).
  *
  * The mileage report shows miles by unit for a date range, with totals. The
- * rules for what counts are in App\Reports\MileageReport.
+ * truck check report shows checks by unit and day, with deficiencies. The
+ * rules for what counts are in App\Reports.
  */
 class ReportController extends Controller
 {
     /** The CSV downloads the mileage report offers. */
     private const MILEAGE_DOWNLOADS = ['units', 'runs'];
+
+    /** The CSV downloads the truck check report offers. */
+    private const TRUCK_CHECK_DOWNLOADS = ['units', 'checks', 'deficiencies'];
 
     public function mileage(Request $request): View
     {
@@ -84,11 +92,111 @@ class ReportController extends Controller
         );
     }
 
-    /**
-     * The date range and unit from the form. With no dates, the report covers
-     * this month so far.
-     */
+    public function truckChecks(Request $request): View
+    {
+        Gate::authorize('report', TruckCheck::class);
+
+        $report = $this->truckCheckReport($request);
+        $rows = $report->byUnit();
+
+        return view('reports.truck-checks', [
+            'report' => $report,
+            'rows' => $rows,
+            'total' => TruckCheckReport::total($rows),
+            'openDeficiencies' => $report->openDeficiencies(),
+            // Out-of-service units are listed too, so their history can be reported on.
+            'units' => Unit::orderBy('name')->get(),
+        ]);
+    }
+
+    public function truckChecksCsv(Request $request): StreamedResponse
+    {
+        Gate::authorize('report', TruckCheck::class);
+
+        $request->validate(['rows' => ['required', 'in:'.implode(',', self::TRUCK_CHECK_DOWNLOADS)]]);
+        $report = $this->truckCheckReport($request);
+
+        $status = fn (TruckCheck $check) => match (true) {
+            ! $check->hasDeficiencies() => 'No deficiencies',
+            $check->isReviewed() => 'Reviewed',
+            default => 'Open',
+        };
+
+        if ($request->query('rows') === 'checks') {
+            return Csv::download(
+                "dutyboard-truck-checks-{$report->fileSlug()}.csv",
+                ['Date', 'Time', 'Unit', 'Completed by', 'Checklist version', 'Deficiencies', 'Status', 'Reviewed by', 'Reviewed on', 'Review note'],
+                $report->checkList()->map(fn (TruckCheck $check) => [
+                    $check->submitted_at->toDateString(),
+                    $check->submitted_at->format('H:i'),
+                    $check->unit->name,
+                    $check->user->name,
+                    $check->checklistVersion->version,
+                    $check->deficiency_count,
+                    $status($check),
+                    $check->reviewer?->name,
+                    $check->reviewed_at?->toDateString(),
+                    $check->review_note,
+                ]),
+            );
+        }
+
+        if ($request->query('rows') === 'deficiencies') {
+            return Csv::download(
+                "dutyboard-truck-check-deficiencies-{$report->fileSlug()}.csv",
+                ['Date', 'Time', 'Unit', 'Section', 'Item', 'Note', 'Completed by', 'Status', 'Reviewed by', 'Reviewed on', 'Review note'],
+                $report->deficiencies()->map(fn (TruckCheckAnswer $answer) => [
+                    $answer->truckCheck->submitted_at->toDateString(),
+                    $answer->truckCheck->submitted_at->format('H:i'),
+                    $answer->truckCheck->unit->name,
+                    $answer->section,
+                    $answer->label,
+                    $answer->note,
+                    $answer->truckCheck->user->name,
+                    $status($answer->truckCheck),
+                    $answer->truckCheck->reviewer?->name,
+                    $answer->truckCheck->reviewed_at?->toDateString(),
+                    $answer->truckCheck->review_note,
+                ]),
+            );
+        }
+
+        $rows = $report->byUnit();
+        $line = fn (TruckCheckReportRow $row) => [
+            $row->unit?->name ?? 'Total',
+            $row->checks,
+            $row->daysChecked,
+            $row->daysWithoutCheck,
+            $row->withDeficiencies,
+            $row->deficiencies,
+            $row->open,
+            $row->lastCheckedAt?->format('Y-m-d H:i'),
+        ];
+
+        return Csv::download(
+            "dutyboard-truck-checks-by-unit-{$report->fileSlug()}.csv",
+            ['Unit', 'Checks', 'Days with a check', 'Days without a check', 'Checks with deficiencies', 'Deficiencies', 'Checks still open', 'Last check'],
+            [...$rows->map($line), $line(TruckCheckReport::total($rows))],
+        );
+    }
+
     private function mileageReport(Request $request): MileageReport
+    {
+        return new MileageReport(...$this->filters($request));
+    }
+
+    private function truckCheckReport(Request $request): TruckCheckReport
+    {
+        return new TruckCheckReport(...$this->filters($request));
+    }
+
+    /**
+     * The date range and unit from the form. With no dates, a report covers
+     * this month so far.
+     *
+     * @return array{from: CarbonImmutable, to: CarbonImmutable, unit: ?Unit}
+     */
+    private function filters(Request $request): array
     {
         $filters = $request->validate([
             'from' => ['nullable', 'date_format:Y-m-d'],
@@ -107,6 +215,6 @@ class ReportController extends Controller
             $to = $from;
         }
 
-        return new MileageReport($from, $to, isset($filters['unit']) ? Unit::find($filters['unit']) : null);
+        return ['from' => $from, 'to' => $to, 'unit' => isset($filters['unit']) ? Unit::find($filters['unit']) : null];
     }
 }
